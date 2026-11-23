@@ -158,11 +158,11 @@ test_that("python resolves inside the venv, not to the base interpreter", {
 test_that("python comes from the venv that provides mergin", {
   # Regression, caught on a real machine and not by the fixtures above: a
   # `uv tool` root holds one tool's deps only, and they are searched in
-  # directory order. `aider-chat` sorts before `mergin-client` and has a
+  # directory order. `another-tool` sorts before `mergin-client` and has a
   # perfectly good `bin/python` - which cannot `import mergin`.
   local_no_venvs()
   tools <- withr::local_tempdir("mmtools_")
-  for (t in c("aider-chat", "zotero-mcp")) {
+  for (t in c("another-tool", "zz-tool")) {
     root <- fs::path(tools, t)
     fs::dir_create(fs::path(root, "bin"))
     writeLines("home = /nowhere", fs::path(root, "pyvenv.cfg"))
@@ -183,7 +183,7 @@ test_that("python comes from the venv that provides mergin", {
 test_that("python is NULL when no venv provides mergin", {
   local_no_venvs()
   # a venv with python but no mergin must not be offered as the interpreter
-  root <- local_venv(character(0), python = "file", name = "aider-chat")
+  root <- local_venv(character(0), python = "file", name = "another-tool")
   withr::local_envvar(list(UV_TOOL_DIR = as.character(fs::path_dir(root))))
 
   expect_null(mm:::.mm_python_bin("python", required = FALSE))

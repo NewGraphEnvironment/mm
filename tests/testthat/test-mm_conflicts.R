@@ -60,9 +60,9 @@ test_that("base_path keeps the extension", {
 })
 
 test_that("matching is on the full path, so an archive conflict is not a root conflict", {
-  # Three conflicted form_fiss_site copies live under data_field/2023/archive/
-  # in the real project. If matching were on the basename, a stale 2023 archive
-  # conflict would abort a harvest of a same-named file at the root.
+  # A conflicted copy under an archive directory shares its basename with a
+  # file at the root. If matching were on the basename, a stale archive
+  # conflict would abort a harvest of the same-named file at the root.
   local_mocked_bindings(mm_files = function(project, version = NULL) listing(live_paths))
   cf <- mm_conflicts("p/q")
 

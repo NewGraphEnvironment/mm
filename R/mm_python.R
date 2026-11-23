@@ -125,7 +125,7 @@
   # The interpreter is only useful if it can `import mergin`/`pygeodiff`, so
   # it is taken from the venv that provides the mergin CLI - never from the
   # first venv that merely happens to contain a `bin/python`. Every uv tool
-  # gets its own root, and they are searched in directory order: `aider-chat`
+  # gets its own root, and they are searched in directory order: `another-tool`
   # sorts first and its python cannot import mergin.
   # `python3` and `python3.12` are the same request as `python` - the guard
   # matches all of them so a caller reaching for the versioned name cannot

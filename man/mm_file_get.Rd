@@ -24,8 +24,8 @@ mistake this guards.}
 Invisibly, \code{path_out}.
 }
 \description{
-Download a single file straight from the server. \code{acme/demo} is
-327 MB and its \code{.qgs} is 2.2 MB, so reading a project file out of a clone
+Download a single file straight from the server. One measured project was
+327 MB and its \code{.qgs} 2.2 MB, so reading a project file out of a clone
 costs about 150x what the task needs.
 }
 \section{What is verified}{

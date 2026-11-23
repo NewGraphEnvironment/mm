@@ -8,8 +8,8 @@
 # ---- workspaces and the default ---------------------------------------------
 
 live_workspaces <- list(
-  list(id = 38045, name = "guest_a", role = "guest"),
-  list(id = 38545, name = "guest_b", role = "guest"),
+  list(id = 2, name = "guest_a", role = "guest"),
+  list(id = 3, name = "guest_b", role = "guest"),
   list(id = 1234, name = "acme", role = "owner")
 )
 
@@ -20,7 +20,7 @@ test_that("workspaces come back as a tibble", {
   ws <- mm_workspaces()
   expect_s3_class(ws, "tbl_df")
   expect_equal(ws$name, c("guest_a", "guest_b", "acme"))
-  expect_equal(ws$id, c(38045L, 38545L, 1234L))
+  expect_equal(ws$id, c(2L, 3L, 1234L))
   expect_type(ws$id, "integer")
 })
 
@@ -136,7 +136,7 @@ live_files <- list(
     list(path = "demo.qgs", size = 2244889,
          checksum = "40cc85f527b85a804e0f26d2cc0249234b208de1",
          mtime = "2026-08-16T14:53:13Z"),
-    list(path = "form_pscis.gpkg", size = 122880,
+    list(path = "form_crossings.gpkg", size = 122880,
          checksum = "aaaa", mtime = "2026-08-16T14:53:13Z")
   )
 )
@@ -146,7 +146,7 @@ test_that("files list with the version actually read attached", {
   # version they got unless it comes back.
   local_mocked_bindings(mm_py_json = function(args, what) live_files)
   f <- mm_files("acme/demo")
-  expect_equal(f$path, c("demo.qgs", "form_pscis.gpkg"))
+  expect_equal(f$path, c("demo.qgs", "form_crossings.gpkg"))
   expect_equal(attr(f, "version"), "v13")
   expect_equal(f$size[[1]], 2244889)
 })

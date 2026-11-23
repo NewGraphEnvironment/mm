@@ -27,7 +27,7 @@ distinguish a conflict over an empty rebuilt form from one holding a season's
 records. This resolves it to the file level.
 }
 \details{
-Measured on \code{acme/river_survey} v112: the project reports
+Measured on one working project: it reported
 \code{has_conflict = TRUE} and carries eight conflicted copies, of which the four
 current-season ones are empty. A consumer failing closed on the project flag
 refuses to read the project over four empty files; one ignoring it silently

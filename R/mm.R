@@ -906,8 +906,9 @@ mm_sync_diagnose <- function(path, pre_version, pending_pre, lines) {
 
 #' Lines the mergin client prints or logs when something failed
 #'
-#' Each is a string the client really writes: `Error: ` and the three below
-#' it are what `cli.py` prints before exiting 0; `push finish failed!` and
+#' Each is a string the client really writes: `Error: `, `Invalid project
+#' directory` and `Cancelling` are what `cli.py` prints before exiting 0, and
+#' `Unhandled exception` precedes a traceback; `push finish failed!` and
 #' `push aborted` are client-log lines; the HTTP forms are what a
 #' `ClientError` renders as (`HTTP Error: 404`) and the older wording
 #'. The literal `ClientError` appears only inside a traceback, which
@@ -1998,7 +1999,7 @@ mm_share <- function(name, user,
 # ---- Inspect and fetch without cloning -------------------------------
 #
 # A project is orders of magnitude larger than the file you usually want out of
-# it: `acme/demo` is 327 MB and its `.qgs` is 2.2 MB, 0.7%. Cloning to
+# it: one measured project was 327 MB and its `.qgs` 2.2 MB, 0.7%. Cloning to
 # read a project file is transfer we do not need, and every harvest downstream
 # starts here.
 
@@ -2317,7 +2318,7 @@ mm_files <- function(project, version = NULL) {
 #' distinguish a conflict over an empty rebuilt form from one holding a season's
 #' records. This resolves it to the file level.
 #'
-#' Measured on `acme/river_survey` v112: the project reports
+#' Measured on one working project: it reported
 #' `has_conflict = TRUE` and carries eight conflicted copies, of which the four
 #' current-season ones are empty. A consumer failing closed on the project flag
 #' refuses to read the project over four empty files; one ignoring it silently
@@ -2423,8 +2424,8 @@ mm_conflicts <- function(project, version = NULL) {
 
 #' Fetch One File From a Mergin Project Without Cloning It
 #'
-#' Download a single file straight from the server. `acme/demo` is
-#' 327 MB and its `.qgs` is 2.2 MB, so reading a project file out of a clone
+#' Download a single file straight from the server. One measured project was
+#' 327 MB and its `.qgs` 2.2 MB, so reading a project file out of a clone
 #' costs about 150x what the task needs.
 #'
 #' @section What is verified:

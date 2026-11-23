@@ -59,9 +59,9 @@ local_bin_dir <- function(bins = "mergin", env = parent.frame()) {
 
 #' Silence every discovery tier so a test can isolate the one it cares about
 #'
-#' This machine has a real package venv AND a real `~/.local/bin/mergin`, so
-#' without this a lower-tier test would resolve against reality instead of its
-#' fixture.
+#' A development machine may have a real package venv and a real
+#' `~/.local/bin/mergin`, so without this a lower-tier test would resolve
+#' against them instead of its fixture.
 local_no_venvs <- function(env = parent.frame()) {
   empty <- withr::local_tempdir("mmnone_", .local_envir = env)
   withr::local_options(list(mm.python_venv = NULL), .local_envir = env)
