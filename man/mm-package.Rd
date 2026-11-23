@@ -6,6 +6,8 @@
 \alias{mm-package}
 \title{mm: An R Client for 'Mergin Maps'}
 \description{
+\if{html}{\figure{logo.png}{options: style='float: right' alt='logo' width='120'}}
+
 Reads and writes 'Mergin Maps' projects from R: create, download, pull, push and sync a project, inspect its version history and changesets, list projects, workspaces and files, and fetch one file at a given version without cloning the project. Wraps the 'mergin' command-line client and its 'Python' library, and checks each operation's effect on disk rather than trusting an exit code. Under active development.
 }
 \seealso{

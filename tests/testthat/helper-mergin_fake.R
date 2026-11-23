@@ -1,0 +1,223 @@
+# A fake Mergin, end to end and offline.
+#
+# Two executables share one JSON state file named by $FAKE_MERGIN_STATE:
+# a fake `mergin` CLI (push, sync) and a fake helper python (local-changes,
+# versions, changeset). `mm_bin` and `mm_py_bin` are mocked to
+# point at them, so mm_push() and mm_sync() run their real
+# code - runner, log slicing, verification - with no mergin-client installed.
+#
+# The CLI's exit-0 failure strings are the client's own: `Error: ` (cli.py),
+# `Invalid project directory (...)`, `Unhandled exception!`, `Cancelling...`,
+# `Unable to log in: ...`, and the log lines `--- push finish failed!`,
+# `--- push finished - new project version vN`,
+# `--- pull finished -- at version vN`.
+#
+# State:
+#   user, role       the login the server reports, and its project role
+#   pending          local paths not yet on the server (added files)
+#   server           list of versions: name, author, paths
+#   push, sync       scenario names, see the scripts below
+#   phone_after      sync: a phone pushes once the sync has finished
+#   phone_between    sync: a phone pushes before the second batch's pull
+
+fake_mergin_common <- c(
+  'state_path <- Sys.getenv("FAKE_MERGIN_STATE")',
+  "st <- jsonlite::fromJSON(state_path, simplifyVector = FALSE)",
+  'save <- function() jsonlite::write_json(st, state_path, auto_unbox = TRUE, null = "null")',
+  "chr <- function(x) as.character(unlist(x))",
+  "srv_num <- function() length(st$server)",
+  'add_version <- function(author, paths, ck = paste0("c_", paths)) {',
+  '  v <- paste0("v", srv_num() + 1L)',
+  "  st$server[[length(st$server) + 1L]] <<- list(name = v, author = author, paths = as.list(paths), checksums = as.list(ck))",
+  "  v",
+  "}"
+)
+
+fake_mergin_cli <- c(
+  fake_mergin_common,
+  "cmd <- commandArgs(TRUE)[1]",
+  'log <- file.path(".mergin", "client-log.txt")',
+  'say_log <- function(x) cat(paste0("2026-11-19 INFO ", x, "\\n"), file = log, append = TRUE)',
+  'meta_path <- file.path(".mergin", "mergin.json")',
+  "meta <- jsonlite::fromJSON(meta_path, simplifyVector = FALSE)",
+  "set_local <- function(v) { meta$version <<- v; jsonlite::write_json(meta, meta_path, auto_unbox = TRUE) }",
+  'local_num <- function() as.integer(sub("^v", "", meta$version))',
+  "pull <- function() {",
+  "  if (srv_num() > local_num()) {",
+  "    for (i in seq_len(srv_num())[seq_len(srv_num()) > local_num()]) {",
+  '      for (p in chr(st$server[[i]]$paths)) if (!(p %in% chr(st$pending))) writeLines("x", p)',
+  "    }",
+  "    if (isTRUE(st$conflict_on_pull)) {",
+  '      cp <- "form_x (conflicted copy, me v3).gpkg"; writeLines("x", cp)',
+  "      st$pending <<- c(chr(st$pending), cp); st$conflict_on_pull <<- FALSE",
+  "    }",
+  '    set_local(paste0("v", srv_num()))',
+  '    say_log(paste0("--- pull finished -- at version v", srv_num()))',
+  '  } else say_log("--- pull - nothing to do (already at server version)")',
+  "}",
+  "push_batch <- function() {",
+  "  pend <- chr(st$pending)",
+  '  if (!length(pend)) { say_log("--- push ns/p - nothing to do"); return(FALSE) }',
+  "  batch <- utils::head(pend, 100)",
+  "  v <- add_version(st$user, batch)",
+  "  st$pending <<- as.list(setdiff(pend, batch))",
+  "  set_local(v)",
+  '  say_log(paste0("--- push finished - new project version ", v))',
+  "  TRUE",
+  "}",
+  'if (cmd == "push") {',
+  "  mode <- st$push",
+  '  say_log("--- start push ns/p")',
+  '  if (mode == "ok") { push_batch(); cat("Done\\n") }',
+  '  if (mode == "error") { say_log("--- push finish failed!"); cat("Error: Detail: upload failed\\nHTTP Error: 500\\n") }',
+  '  if (mode == "silent") cat("Done\\n")',
+  '  if (mode == "landed_nolog") { pend <- chr(st$pending); add_version(st$user, utils::head(pend, 100)); cat("Done\\n") }',
+  '  if (mode == "other_pushed") { add_version("phone", "photo_9.jpg"); cat("Done\\n") }',
+  '  if (mode == "stale_log") cat("Done\\n")',
+  '  if (mode == "apply_failed") {',
+  "    pend <- chr(st$pending); v <- add_version(st$user, utils::head(pend, 100)); set_local(v)",
+  '    say_log("Failed to apply push changes: disk full"); say_log("--- push aborted")',
+  '    cat("Error: Detail: Failed to apply push changes: disk full\\n")',
+  "  }",
+  '  if (mode == "landed_crash") {',
+  '    pend <- chr(st$pending); add_version(st$user, utils::head(pend, 100)); save(); quit(status = 139)',
+  '  }',
+  '  if (mode == "applied_crash") {',
+  '    pend <- chr(st$pending); v <- add_version(st$user, utils::head(pend, 100)); set_local(v); save(); quit(status = 139)',
+  '  }',
+  '  if (mode == "phone_same_login") {',
+  '    pend <- chr(st$pending); add_version(st$user, pend[1], paste0("phone_", pend[1])); cat("Done\\n")',
+  "  }",
+  "}",
+  'if (cmd == "sync") {',
+  "  mode <- st$sync",
+  '  if (mode == "login") cat("Unable to log in: Invalid username or password\\n")',
+  '  if (mode == "error") cat("Error: Detail: Project is in unfinished pull state\\n")',
+  '  if (mode == "invalid") cat("Invalid project directory (missing mergin.json)\\n")',
+  '  if (mode == "unhandled") cat("Unhandled exception!\\nTraceback...\\n")',
+  '  if (mode == "cancel") cat("Cancelling...\\n")',
+  '  if (mode == "silent") invisible()',
+  '  if (mode == "landed_crash") {',
+  '    pend <- chr(st$pending); add_version(st$user, utils::head(pend, 100)); save(); quit(status = 139)',
+  '  }',
+  '  if (mode == "applied_crash") {',
+  '    pend <- chr(st$pending); v <- add_version(st$user, utils::head(pend, 100)); set_local(v); save(); quit(status = 139)',
+  '  }',
+  '  if (mode == "unfinished_pull") {',
+  '    v <- add_version("phone", "photo_3.jpg"); dir.create(file.path(".mergin", "unfinished_pull")); set_local(v)',
+  '    say_log("--- failed to complete pull -- project left in the unfinished pull state")',
+  '    cat("Error: Detail: Project is in unfinished pull state. Please resolve unfinished pull and try again.\\n")',
+  '  }',
+  '  if (mode == "landed_error") {',
+  "    pend <- chr(st$pending); add_version(st$user, utils::head(pend, 100))",
+  '    cat("Error: Detail: HTTP Error: 504\\n")',
+  "  }",
+  '  if (mode == "apply_failed") {',
+  "    pend <- chr(st$pending); v <- add_version(st$user, utils::head(pend, 100)); set_local(v)",
+  "    st$pending <- as.list(setdiff(pend, utils::head(pend, 100)))",
+  '    say_log("Failed to apply push changes: disk full")',
+  '    cat("Error: Detail: Failed to apply push changes: disk full\\n")',
+  "  }",
+  '  if (mode %in% c("ok", "stops_early")) {',
+  "    batches <- 0L",
+  "    repeat {",
+  '      if (batches == 1L && isTRUE(st$phone_between)) { add_version("phone", "photo_1.jpg"); st$phone_between <- FALSE }',
+  "      pull()",
+  "      if (!push_batch()) break",
+  "      batches <- batches + 1L",
+  '      cat("\\nStarting upload\\n")',
+  '      if (mode == "stops_early") break',
+  "    }",
+  '    if (isTRUE(st$phone_after)) add_version("phone", "photo_2.jpg")',
+  '    cat("\\nProject synced successfully\\n")',
+  "  }",
+  "}",
+  "save()"
+)
+
+fake_mergin_py <- c(
+  fake_mergin_common,
+  "a <- commandArgs(TRUE)",
+  "cmd <- a[2]",
+  "opt <- function(name) { i <- match(name, a); if (is.na(i)) NULL else a[i + 1L] }",
+  'if (isTRUE(st$helper_404) && cmd %in% c("versions", "changeset")) {',
+  '  cat("mergin.common.ClientError: Detail: Project not found\\nHTTP Error: 404\\n", file = stderr()); quit(status = 1)',
+  "}",
+  'if (isTRUE(st$helper_down) && cmd %in% c("versions", "changeset")) {',
+  '  cat("ConnectionError: server unreachable\\n", file = stderr()); quit(status = 1)',
+  "}",
+  "side <- function(p) list(added = as.list(p), updated = list(), removed = list(), total = length(p))",
+  'if (cmd == "local-changes") {',
+  "  p <- chr(st$pending)",
+  '  ck <- if (length(p)) stats::setNames(as.list(paste0("c_", p)), p) else structure(list(), names = character(0))',
+  "  cat(jsonlite::toJSON(list(user = st$user, role = st$role, raw = side(p), filtered = side(p), checksums = ck), auto_unbox = TRUE))",
+  "}",
+  'if (cmd == "versions") {',
+  '  since <- as.integer(opt("--since") %||% 1L)',
+  "  rows <- lapply(st$server, function(v) list(name = v$name, author = v$author))",
+  '  keep <- vapply(rows, function(r) as.integer(sub("^v", "", r$name)) >= since, logical(1))',
+  "  cat(jsonlite::toJSON(rows[keep], auto_unbox = TRUE))",
+  "}",
+  'if (cmd == "changeset") {',
+  '  v <- opt("--version")',
+  "  hit <- Filter(function(x) identical(x$name, v), st$server)[[1]]",
+  "  ck <- chr(hit$checksums); pp <- chr(hit$paths)",
+  "  files <- lapply(seq_along(pp), function(i) list(path = pp[i], checksum = if (length(ck)) ck[i] else NULL))",
+  "  cat(jsonlite::toJSON(list(changes = list(added = files, updated = list(), removed = list())), auto_unbox = TRUE))",
+  "}"
+)
+
+write_fake_exe <- function(lines, env) {
+  f <- withr::local_tempfile(fileext = ".R", .local_envir = env)
+  writeLines(c(paste0("#!", file.path(R.home("bin"), "Rscript")),
+               "`%||%` <- function(a, b) if (is.null(a)) b else a",
+               lines), f)
+  Sys.chmod(f, "0755")
+  f
+}
+
+#' A local project and a fake server, wired into mm's functions
+#'
+#' @param n_pending Number of local files not yet on the server.
+#' @param server_versions Number of versions already on the server (all by
+#'   "me"); the local copy is at the last.
+#' @param ... Further state fields (`push`, `sync`, `phone_after`, ...).
+#' @return List: `path` (project dir), `state` (state file), `read()`.
+local_fake_mergin <- function(n_pending = 0, server_versions = 1, ...,
+                              env = parent.frame()) {
+  root <- withr::local_tempdir(.local_envir = env)
+  path <- file.path(root, "proj")
+  dir.create(file.path(path, ".mergin"), recursive = TRUE)
+  pending <- if (n_pending) sprintf("f%03d.txt", seq_len(n_pending)) else character()
+  for (p in pending) writeLines("x", file.path(path, p))
+  server <- lapply(seq_len(server_versions), function(i) {
+    list(name = paste0("v", i), author = "me", paths = list(paste0("base", i)))
+  })
+  state <- utils::modifyList(
+    list(user = "me", role = "writer", pending = as.list(pending),
+         server = server, push = "ok", sync = "ok"),
+    list(...)
+  )
+  state_file <- file.path(root, "state.json")
+  jsonlite::write_json(state, state_file, auto_unbox = TRUE)
+  jsonlite::write_json(
+    list(name = "p", namespace = "ns", version = paste0("v", server_versions)),
+    file.path(path, ".mergin", "mergin.json"), auto_unbox = TRUE
+  )
+  writeLines("2026-11-01 INFO --- push finished - new project version v99",
+             file.path(path, ".mergin", "client-log.txt"))
+
+  cli <- write_fake_exe(fake_mergin_cli, env)
+  py <- write_fake_exe(fake_mergin_py, env)
+  withr::local_envvar(FAKE_MERGIN_STATE = state_file, MERGIN_USERNAME = "me",
+                      MERGIN_PASSWORD = "pw", .local_envir = env)
+  testthat::local_mocked_bindings(
+    mm_bin = function() cli,
+    mm_py_bin = function() py,
+    .package = "mm", .env = env
+  )
+  list(
+    path = path, state = state_file,
+    read = function() jsonlite::fromJSON(state_file, simplifyVector = FALSE)
+  )
+}

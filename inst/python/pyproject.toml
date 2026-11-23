@@ -1,0 +1,15 @@
+[project]
+name = "mm-python-deps"
+version = "0.1.0"
+description = "Python dependencies for the mm R package: the mergin client and its library"
+requires-python = ">=3.11,<3.13"
+
+dependencies = [
+    # 0.14.2 is the version the checks in R/mm.R were verified against
+    # (research/mergin_client_behaviour.md); a newer client is a deliberate move.
+    "mergin-client>=0.14.2,<0.15",
+]
+
+[tool.uv]
+# Declares what the R package calls; there is no Python source to build.
+package = false

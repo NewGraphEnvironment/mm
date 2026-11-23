@@ -1,0 +1,161 @@
+---
+title: "Getting started with mm"
+output: bookdown::html_vignette2
+vignette: >
+  %\VignetteIndexEntry{Getting started with mm}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  eval = FALSE
+)
+```
+
+Every chunk here talks to a Mergin Maps server with your credentials, so none is
+run when the vignette is built: the output shown was copied from real runs.
+
+## Overview
+
+mm wraps the [mergin-client](https://github.com/MerginMaps/mergin-py-client)
+command-line client and Python library for creating, sharing, syncing and
+inspecting QGIS projects on Mergin Maps. Field crews collect data on phones
+with the Mergin Maps app; mm handles the office side from R.
+
+## Setup
+
+mm calls two things from Lutra Consulting's `mergin-client`: the `mergin`
+command and a Python interpreter that can import `mergin`. Install them once:
+
+```
+uv tool install mergin-client
+```
+
+mm finds them in this order: the `mm.python_venv` option, a source checkout's
+`inst/python/.venv`, a `uv tool` root, then `PATH` for the command only. Check
+the whole stack, with where each piece was found, before going to the field:
+
+```{r healthcheck}
+library(mm)
+mm_healthcheck()
+```
+
+## Authentication
+
+The mergin CLI reads credentials from environment variables. Set in
+`~/.Renviron`:
+
+```
+MERGIN_USERNAME=your_username
+MERGIN_PASSWORD=your_password
+```
+
+Or use a bearer token (from `mergin login`):
+
+```
+MERGIN_AUTH=Bearer your_token_here
+```
+
+mm checks for these before any Mergin operation and errors with actionable
+instructions if neither is set.
+
+## Create a project
+
+Push a local QGIS project directory to Mergin as a new project:
+
+```{r create}
+mm_create(
+  "acme/field_2026",
+  "~/projects/field_2026"
+)
+#> ℹ Creating Mergin project: acme/field_2026
+#> ✔ Mergin project created: acme/field_2026
+```
+
+## Share with collaborators
+
+Grant access to field crew members:
+
+```{r share}
+mm_share("acme/field_2026", "field_tech_1", "writer")
+mm_share("acme/field_2026", "field_tech_2", "writer")
+mm_share("acme/field_2026", "supervisor_1", "reader")
+```
+
+Permissions: `"reader"`, `"writer"`, or `"owner"`.
+
+## Check sync status
+
+See what's changed locally and on the server:
+
+```{r status}
+mm_status("~/projects/field_2026")
+#> ### Server changes:
+#> ### Local changes:
+#> >>> Added:
+#> + new_layer.gpkg
+#> >>> Modified:
+#> M form_site.gpkg
+```
+
+## Sync
+
+Pull server changes (field data) and push local changes (updated layers)
+until nothing local is left:
+
+```{r sync}
+version <- mm_sync("~/projects/field_2026")
+#> ℹ Syncing Mergin project
+#> ✔ Synced (version v43; 2 batches pushed)
+cat("Synced to", version)
+```
+
+The Mergin client uploads at most 100 added and updated files per version,
+so a large change set lands as several versions, with a pull before each.
+`mm_sync()` checks the outcome rather than trusting the client's
+exit code, which is 0 even when a sync fails: no local changes may remain,
+the server must be at or above the local version, and the last version
+pushed must be the local one and be recorded under your login. Anything
+else is an error carrying the client's output and log. Versions pulled
+between batches are reported, and a conflicted copy a pull created raises
+a warning.
+
+## Pull and push separately
+
+For more control, call pull and push individually:
+
+```{r separate}
+mm_pull("~/projects/field_2026")
+# ... review changes ...
+version <- mm_push("~/projects/field_2026")
+```
+
+`mm_push()` uploads one version. With more than 100 changes
+pending it pushes the first batch, returns that version, and warns how
+many remain; `mm_sync()` uploads the rest. A push the server did
+not record is an error, never a missing version.
+
+## Remove a project
+
+Permanently delete a project from the Mergin server. Requires explicit
+confirmation to prevent accidental deletion:
+
+```{r remove}
+mm_remove("acme/test_project", confirm = TRUE)
+#> ℹ Removing Mergin project: acme/test_project
+#> ✔ Mergin project removed: acme/test_project
+```
+
+The local project directory is not touched.
+
+## Gotcha: close QGIS before syncing
+
+When QGIS has a GeoPackage layer open, SQLite WAL mode creates sidecar
+files (`*.gpkg-wal`, `*.gpkg-shm`). These can cause conflicts during
+`mergin pull` or `push` because the diff engine can't reconcile in-flight
+transactions.
+
+**Save and close the QGIS project before running `mm_sync()`.**
