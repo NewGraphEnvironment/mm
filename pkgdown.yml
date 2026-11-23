@@ -1,8 +1,9 @@
 pandoc: 3.8.3
 pkgdown: 2.2.1
 pkgdown_sha: ~
-articles: {}
-last_built: 2026-11-23T16:42Z
+articles:
+  mm: mm.html
+last_built: 2026-11-23T17:41Z
 urls:
-  reference: https://newgraphenvironment.github.io/mm/reference
-  article: https://newgraphenvironment.github.io/mm/articles
+  reference: https://www.newgraphenvironment.com/mm/reference
+  article: https://www.newgraphenvironment.com/mm/articles

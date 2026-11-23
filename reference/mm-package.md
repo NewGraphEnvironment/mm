@@ -13,7 +13,7 @@ Useful links:
 
 - <https://github.com/NewGraphEnvironment/mm>
 
-- <https://newgraphenvironment.github.io/mm/>
+- <https://www.newgraphenvironment.com/mm/>
 
 - Report bugs at <https://github.com/NewGraphEnvironment/mm/issues>
 
