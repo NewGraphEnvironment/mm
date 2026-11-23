@@ -14,7 +14,7 @@ Reads and writes 'Mergin Maps' projects from R: create, download, pull, push and
 Useful links:
 \itemize{
   \item \url{https://github.com/NewGraphEnvironment/mm}
-  \item \url{https://newgraphenvironment.github.io/mm/}
+  \item \url{https://www.newgraphenvironment.com/mm/}
   \item Report bugs at \url{https://github.com/NewGraphEnvironment/mm/issues}
 }
 

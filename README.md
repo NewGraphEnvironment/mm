@@ -50,9 +50,9 @@ version <- mm_sync("~/projects/demo")
 
 ## Learn more
 
-- [Getting started](https://newgraphenvironment.github.io/mm/articles/mm.html):
+- [Getting started](https://www.newgraphenvironment.com/mm/articles/mm.html):
   setup, credentials, create, share, sync and remove.
-- [Reference](https://newgraphenvironment.github.io/mm/reference/index.html), grouped by task.
+- [Reference](https://www.newgraphenvironment.com/mm/reference/index.html), grouped by task.
 
 ## License
 
