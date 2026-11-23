@@ -16,7 +16,7 @@ knitr::opts_chunk$set(
 ```
 
 Every chunk here talks to a Mergin Maps server with your credentials, so none is
-run when the vignette is built: the output shown was copied from real runs.
+run when the vignette is built: the output shown is abridged from real runs.
 
 ## Overview
 

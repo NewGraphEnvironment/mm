@@ -19,22 +19,21 @@ host or private repository.
 The measured behaviour behind each is in `research/mergin_client_behaviour.md`.
 
 - **The CLI's exit code is not a verdict.** `mergin` exits 0 on most failures it
-  handles (`Error: `, `Invalid project directory`, `Unhandled exception!`). Every
+  handles (`Error: `, `Invalid project directory`, `Cancelling...`). Every
   operation is judged by a side effect on disk or on the server; a stdout match is
   only ever a stable prefix.
 - **A download is pinned and judged by `.mergin/mergin.json`**, which the client
   writes last. It downloads into a directory this call created (`dir.create()` is
   the proof of ownership), deletes only that, and moves the copy with
   `base::file.rename()`. An interrupt deletes nothing.
-- **At most 100 added or updated files per version.** `mm_sync()` loops until none
-  remain; `mm_push()` is one batch and warns how many remain.
+- **At most 100 added or updated files per version.** `mm_sync()` runs `mergin sync`,
+  which pulls and pushes batches until none remain, then verifies the result;
+  `mm_push()` is one batch and warns how many remain.
 - **An unverifiable push is an error, never `NA`.** The server is asked which
   version is ours (author, changed paths, checksums).
 - **Pending changes come from the helper's `local-changes`**, never `mergin status` text.
 - **Never restore a file from the server before pulling**: geodiff reads the
   server's rows as local inserts and the pull duplicates them.
-- **A removed project's name is held by the server for days**, and the server
-  refuses some file types after creating the project. Sync, never remove and recreate.
 - **Credentials come from env vars only**: `MERGIN_USERNAME` + `MERGIN_PASSWORD`, or `MERGIN_AUTH`.
 - **One resolver for Python binaries**, `.mm_python_bin()`: the `mm.python_venv`
   option, a checkout's `inst/python/.venv`, a `uv tool` root, then `PATH` for the
@@ -43,8 +42,10 @@ The measured behaviour behind each is in `research/mergin_client_behaviour.md`.
 - **Tests run against a fake Mergin** (`tests/testthat/helper-mergin_fake.R`): a
   fake CLI and a fake helper sharing one JSON state file, so push and sync run their
   real code offline. Mock both `mm_bin` and `mm_py_bin`.
-- **Every subprocess goes through `mm_run()`**, which `shQuote()`s each argument.
-  Pass raw arguments.
+- **`system2()` runs through `/bin/sh`**, so every path is `shQuote()`d. `mm_run()`
+  does it for the calls it carries. `mm_status()` and `mm_pull()` call `system2()` from
+  inside the project with no path argument; `mm_download()` and `mm_healthcheck()`
+  call it themselves and quote their own arguments.
 
 <!-- BEGIN SOUL CONVENTIONS — DO NOT EDIT BELOW THIS LINE -->
 

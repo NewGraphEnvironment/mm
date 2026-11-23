@@ -8,8 +8,8 @@
 # ---- workspaces and the default ---------------------------------------------
 
 live_workspaces <- list(
-  list(id = 38045, name = "MateoW", role = "guest"),
-  list(id = 38545, name = "snorris", role = "guest"),
+  list(id = 38045, name = "guest_a", role = "guest"),
+  list(id = 38545, name = "guest_b", role = "guest"),
   list(id = 1234, name = "acme", role = "owner")
 )
 
@@ -19,15 +19,14 @@ test_that("workspaces come back as a tibble", {
   )
   ws <- mm_workspaces()
   expect_s3_class(ws, "tbl_df")
-  expect_equal(ws$name, c("MateoW", "snorris", "acme"))
+  expect_equal(ws$name, c("guest_a", "guest_b", "acme"))
   expect_equal(ws$id, c(38045L, 38545L, 1234L))
   expect_type(ws$id, "integer")
 })
 
 test_that("the default workspace is the one this account owns", {
   # It cannot be guessed: the server answers a wrong namespace with HTTP 404
-  # and nothing to go on. CLAUDE.md records `acme` being mistaken for the
-  # GitHub org name, which is not a Mergin namespace at all.
+  # and nothing to go on, and a GitHub org name is not a Mergin namespace.
   local_mocked_bindings(
     mm_py_json = function(args, what) live_workspaces
   )
@@ -41,7 +40,7 @@ test_that("no owned workspace errors, and says what is visible", {
     }
   )
   expect_error(mm_workspace_default(), "No workspace is owned")
-  expect_error(mm_workspace_default(), "MateoW \\(guest\\)")
+  expect_error(mm_workspace_default(), "guest_a \\(guest\\)")
 })
 
 test_that("several owned workspaces errors rather than picking one", {

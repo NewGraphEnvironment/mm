@@ -17,17 +17,17 @@ listing <- function(paths) {
 }
 
 live_paths <- c(
-  "form_vri_qa.gpkg",
-  "form_vri_qa (conflicted copy, acme_user v95).gpkg",
-  "form_vri_qa (conflicted copy, acme_user v108).gpkg",
-  "form_viewscape.gpkg",
-  "form_viewscape (conflicted copy, acme_user v99).gpkg",
-  "form_exceedance.gpkg",
-  "form_exceedance.qml",
-  "form_exceedance (conflicted copy, acme_user v99).gpkg",
-  "form_exceedance (conflicted copy, acme_user v99).qml",
-  "data_field/2023/archive/form_fiss_site_20231106.gpkg",
-  "data_field/2023/archive/form_fiss_site_20231106 (conflicted copy, field-user v7).gpkg"
+  "form_plots.gpkg",
+  "form_plots (conflicted copy, acme_user v95).gpkg",
+  "form_plots (conflicted copy, acme_user v108).gpkg",
+  "form_views.gpkg",
+  "form_views (conflicted copy, acme_user v99).gpkg",
+  "form_checks.gpkg",
+  "form_checks.qml",
+  "form_checks (conflicted copy, acme_user v99).gpkg",
+  "form_checks (conflicted copy, acme_user v99).qml",
+  "data_field/2023/archive/form_sites_20231106.gpkg",
+  "data_field/2023/archive/form_sites_20231106 (conflicted copy, field_user v7).gpkg"
 )
 
 test_that("the live conflicted copies are found and parsed", {
@@ -36,27 +36,27 @@ test_that("the live conflicted copies are found and parsed", {
 
   expect_s3_class(cf, "tbl_df")
   expect_equal(nrow(cf), 6L)
-  expect_setequal(cf$author, c("acme_user", "field-user"))
+  expect_setequal(cf$author, c("acme_user", "field_user"))
   expect_setequal(
-    cf$version[cf$base_path == "form_vri_qa.gpkg"], c("v95", "v108")
+    cf$version[cf$base_path == "form_plots.gpkg"], c("v95", "v108")
   )
 })
 
 test_that("base_path keeps the extension", {
   # The extension sits on the far side of the parenthetical. Stripping from
-  # " (conflicted copy" onwards yields "form_vri_qa", which never matches the
-  # "form_vri_qa.gpkg" a caller is about to read -- so the guard built on it
+  # " (conflicted copy" onwards yields "form_plots", which never matches the
+  # "form_plots.gpkg" a caller is about to read -- so the guard built on it
   # would silently never fire. This is the assertion that catches that.
   local_mocked_bindings(mm_files = function(project, version = NULL) listing(live_paths))
   cf <- mm_conflicts("p/q")
 
   expect_true(all(grepl("[.]", cf$base_path)))
-  expect_true("form_vri_qa.gpkg" %in% cf$base_path)
-  expect_false("form_vri_qa" %in% cf$base_path)
+  expect_true("form_plots.gpkg" %in% cf$base_path)
+  expect_false("form_plots" %in% cf$base_path)
 
   # Two copies of one base with different extensions stay distinct.
-  exc <- sort(cf$base_path[grepl("^form_exceedance", cf$base_path)])
-  expect_identical(exc, c("form_exceedance.gpkg", "form_exceedance.qml"))
+  exc <- sort(cf$base_path[grepl("^form_checks", cf$base_path)])
+  expect_identical(exc, c("form_checks.gpkg", "form_checks.qml"))
 })
 
 test_that("matching is on the full path, so an archive conflict is not a root conflict", {
@@ -70,10 +70,10 @@ test_that("matching is on the full path, so an archive conflict is not a root co
   expect_equal(nrow(archive), 1L)
   expect_identical(
     archive$base_path,
-    "data_field/2023/archive/form_fiss_site_20231106.gpkg"
+    "data_field/2023/archive/form_sites_20231106.gpkg"
   )
   # And nothing at the root was attributed to it.
-  expect_false(any(cf$base_path == "form_fiss_site_20231106.gpkg"))
+  expect_false(any(cf$base_path == "form_sites_20231106.gpkg"))
 })
 
 test_that("base_present reports whether the project still holds the base", {
@@ -85,12 +85,12 @@ test_that("base_present reports whether the project still holds the base", {
   # error -- it is reported, so a caller can tell it from a resolved conflict.
   local_mocked_bindings(
     mm_files = function(project, version = NULL) {
-      listing(setdiff(live_paths, "form_viewscape.gpkg"))
+      listing(setdiff(live_paths, "form_views.gpkg"))
     }
   )
   cf2 <- mm_conflicts("p/q")
-  expect_false(cf2$base_present[cf2$base_path == "form_viewscape.gpkg"])
-  expect_true(all(cf2$base_present[cf2$base_path != "form_viewscape.gpkg"]))
+  expect_false(cf2$base_present[cf2$base_path == "form_views.gpkg"])
+  expect_true(all(cf2$base_present[cf2$base_path != "form_views.gpkg"]))
 })
 
 test_that("names that merely contain parentheses are not conflict copies", {

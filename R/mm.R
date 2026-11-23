@@ -2341,8 +2341,8 @@ mm_files <- function(project, version = NULL) {
 #' silently never fires:
 #'
 #' - **The extension is on the far side of the parenthetical.** Stripping from
-#'   `" (conflicted copy"` onwards turns `form_vri_qa (conflicted copy, u
-#'   v95).gpkg` into `form_vri_qa`, which never matches the `form_vri_qa.gpkg`
+#'   `" (conflicted copy"` onwards turns `form_plots (conflicted copy, u
+#'   v95).gpkg` into `form_plots`, which never matches the `form_plots.gpkg`
 #'   a caller is about to read. It is reattached here.
 #' - **Matching is on the full path**, not the basename, so a stale conflict
 #'   under `data_field/2023/archive/` cannot be mistaken for one over a
@@ -2372,7 +2372,7 @@ mm_files <- function(project, version = NULL) {
 #' cf <- mm_conflicts("acme/river_survey")
 #'
 #' # Is anything in conflict with a file I am about to read?
-#' cf[cf$base_path %in% c("form_vri_qa.gpkg", "form_edna.gpkg"), ]
+#' cf[cf$base_path %in% c("form_plots.gpkg", "form_samples.gpkg"), ]
 #' }
 #' @family mergin
 #' @export

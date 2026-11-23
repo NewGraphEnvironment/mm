@@ -33,13 +33,14 @@ mm::mm_healthcheck()
 Credentials come from `MERGIN_USERNAME` and `MERGIN_PASSWORD`, or `MERGIN_AUTH`.
 
 Functions change between releases while the package is experimental; see
-[NEWS](NEWS.md), and pin a release with `pak::pak("NewGraphEnvironment/mm@v0.1.0")`.
+[NEWS](NEWS.md). Once releases are tagged, pin one with
+`pak::pak("NewGraphEnvironment/mm@v<version>")`.
 
 ## Example
 
 The client uploads at most 100 changed files per version, so a large change set
-needs several pushes. `mm_sync()` pulls and pushes until nothing local is left,
-then checks that the server holds the version it reports. Run here against the
+needs several pushes. `mm_sync()` runs the client's sync, which pulls and pushes
+until nothing local is left, then checks that the server holds the version it reports. Run here against the
 package's offline test server with 150 files pending:
 
 ```r

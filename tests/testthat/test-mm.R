@@ -165,13 +165,13 @@ test_that("mm_collaborators rejects bad project name", {
 test_that("mm_parse_share parses tab-separated output", {
   out <- c(
     "acme_user2       \twriter              ",
-    "Pat Lee - Agency\teditor              ",
+    "Guest Editor\teditor              ",
     ""
   )
   result <- mm_parse_share(out, "ns/proj")
   expect_equal(nrow(result), 2)
   expect_equal(result$project, c("ns/proj", "ns/proj"))
-  expect_equal(result$user, c("acme_user2", "Pat Lee - Agency"))
+  expect_equal(result$user, c("acme_user2", "Guest Editor"))
   expect_equal(result$permissions, c("writer", "editor"))
 })
 
@@ -395,16 +395,16 @@ write_mergin_json <- function(json, env = parent.frame()) {
 
 test_that("mm_project_name handles the new combined-name format", {
   dir <- write_mergin_json(
-    '{"name": "acme/ng_koot_west_2023", "version": "v42"}'
+    '{"name": "acme/field_2023", "version": "v42"}'
   )
-  expect_equal(mm_project_name(dir), "acme/ng_koot_west_2023")
+  expect_equal(mm_project_name(dir), "acme/field_2023")
 })
 
 test_that("mm_project_name handles the old namespace-key format", {
   dir <- write_mergin_json(
-    '{"name": "moti_jerv_2023", "namespace": "acme", "version": "v7"}'
+    '{"name": "survey_2023", "namespace": "acme", "version": "v7"}'
   )
-  expect_equal(mm_project_name(dir), "acme/moti_jerv_2023")
+  expect_equal(mm_project_name(dir), "acme/survey_2023")
 })
 
 test_that("mm_project_name errors without mergin.json", {
@@ -696,10 +696,10 @@ test_that("push_verify errors when the pre-push version is unknown", {
 
 test_that("mm_project_name handles the workspace-object format", {
   dir <- write_mergin_json(paste0(
-    '{"name": "test_kotl_20260505", ',
+    '{"name": "test_demo_2026", ',
     '"workspace": {"id": 1234, "name": "acme"}, "version": "v5"}'
   ))
-  expect_equal(mm_project_name(dir), "acme/test_kotl_20260505")
+  expect_equal(mm_project_name(dir), "acme/test_demo_2026")
 })
 
 # Binary resolution ---------------------------------------------------

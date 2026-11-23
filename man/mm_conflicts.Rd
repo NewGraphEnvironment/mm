@@ -52,7 +52,7 @@ Two details that make the difference between a working guard and one that
 silently never fires:
 \itemize{
 \item \strong{The extension is on the far side of the parenthetical.} Stripping from
-\code{" (conflicted copy"} onwards turns \verb{form_vri_qa (conflicted copy, u v95).gpkg} into \code{form_vri_qa}, which never matches the \code{form_vri_qa.gpkg}
+\code{" (conflicted copy"} onwards turns \verb{form_plots (conflicted copy, u v95).gpkg} into \code{form_plots}, which never matches the \code{form_plots.gpkg}
 a caller is about to read. It is reattached here.
 \item \strong{Matching is on the full path}, not the basename, so a stale conflict
 under \verb{data_field/2023/archive/} cannot be mistaken for one over a
@@ -76,7 +76,7 @@ thing to have than an extra step.
 cf <- mm_conflicts("acme/river_survey")
 
 # Is anything in conflict with a file I am about to read?
-cf[cf$base_path \%in\% c("form_vri_qa.gpkg", "form_edna.gpkg"), ]
+cf[cf$base_path \%in\% c("form_plots.gpkg", "form_samples.gpkg"), ]
 }
 }
 \seealso{
