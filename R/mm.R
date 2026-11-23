@@ -910,8 +910,8 @@ mm_sync_diagnose <- function(path, pre_version, pending_pre, lines) {
 #' directory` and `Cancelling` are what `cli.py` prints before exiting 0, and
 #' `Unhandled exception` precedes a traceback; `push finish failed!` and
 #' `push aborted` are client-log lines; the HTTP forms are what a
-#' `ClientError` renders as (`HTTP Error: 404`) and the older wording
-#'. The literal `ClientError` appears only inside a traceback, which
+#' `ClientError` renders as (`HTTP Error: 404`) and the older `HTTP code`
+#' wording. The literal `ClientError` appears only inside a traceback, which
 #' `Unhandled exception` already covers.
 #' @keywords internal
 #' @noRd

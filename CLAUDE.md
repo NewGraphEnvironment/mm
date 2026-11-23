@@ -42,8 +42,8 @@ The measured behaviour behind each is in `research/mergin_client_behaviour.md`.
 - **Tests run against a fake Mergin** (`tests/testthat/helper-mergin_fake.R`): a
   fake CLI and a fake helper sharing one JSON state file, so push and sync run their
   real code offline. Mock both `mm_bin` and `mm_py_bin`.
-- **`system2()` runs through `/bin/sh`**, so every argument is `shQuote()`d (`system2()` quotes
-  the command itself). `mm_run()`
+- **`system2()` runs through `/bin/sh`**, so every path or value argument is `shQuote()`d or
+  validated first (`system2()` quotes the command itself). `mm_run()`
   does it for the calls it carries. `mm_status()` and `mm_pull()` call `system2()` from
   inside the project with no path argument; `mm_download()` and `mm_healthcheck()`
   call it themselves and quote their own arguments.
