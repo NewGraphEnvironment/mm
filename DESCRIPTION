@@ -16,7 +16,7 @@ Description: Reads and writes 'Mergin Maps' projects from R: create,
     active development.
 License: MIT + file LICENSE
 URL: https://github.com/NewGraphEnvironment/mm,
-    https://newgraphenvironment.github.io/mm/
+    https://www.newgraphenvironment.com/mm/
 BugReports: https://github.com/NewGraphEnvironment/mm/issues
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)

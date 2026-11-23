@@ -1,3 +1,44 @@
-url: https://newgraphenvironment.github.io/mm/
+url: https://www.newgraphenvironment.com/mm/
 template:
   bootstrap: 5
+
+reference:
+- title: Setup
+  desc: Check the Python stack, credentials and server before working.
+  contents:
+  - mm_healthcheck
+- title: Read without cloning
+  desc: Ask the server about workspaces, projects and files, and fetch one file.
+  contents:
+  - mm_workspaces
+  - mm_list
+  - mm_files
+  - mm_file_get
+  - mm_collaborators
+- title: History
+  desc: What changed, in which version, and by which client.
+  contents:
+  - mm_history
+  - mm_changeset
+  - mm_diff
+- title: A local copy
+  desc: Create, download, sync and inspect a project on disk.
+  contents:
+  - mm_create
+  - mm_download
+  - mm_pull
+  - mm_push
+  - mm_sync
+  - mm_status
+  - mm_conflicts
+  - mm_project_name
+- title: Manage
+  desc: Share a project, or remove it from the server.
+  contents:
+  - mm_share
+  - mm_remove
+
+articles:
+- title: Articles
+  contents:
+  - mm
