@@ -1,0 +1,16 @@
+^.*\.Rproj$
+^\.Rproj\.user$
+^LICENSE\.md$
+^\.git$
+^\.github$
+^\.claude$
+^CLAUDE\.md$
+^planning$
+^research$
+^dev$
+^data-raw$
+^_pkgdown\.yml$
+^docs$
+^pkgdown$
+^README\.Rmd$
+^inst/python/\.venv$
