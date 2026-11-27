@@ -2549,10 +2549,15 @@ mm_file_get <- function(project, file, path_out, version = NULL,
 #' `PRAGMA integrity_check` and held exactly its predecessor's rows plus the
 #' diff's inserts minus its deletes.
 #'
-#' So that is the test here. `version` may be one where the file did not
-#' change; its record then says nothing about the file, so the last change at
-#' or before it is found in the file's history. A change that was not a diff
-#' was uploaded whole and must match by checksum, so it is refused.
+#' So that is the test here. The record of `version` itself is read first:
+#' when the file changed there, it says whether as a diff. Only when it did not
+#' is the file's history asked for the last change at or before `version`. The
+#' history cannot be read first, because the server's history of a path starts
+#' at its latest add: for a file removed and added again, an earlier version is
+#' absent from it (measured 2026-11-27: two of three sampled rebuilt fetches
+#' were refused for that reason). A change that was not a diff was uploaded
+#' whole and must match by checksum, so it is refused. The rows are counted
+#' against the version just before the change.
 #'
 #' The checks run on temporary copies: opening a WAL-mode file read-only
 #' creates `-wal` and `-shm` beside it, and nothing may land beside `path_out`.
@@ -2560,39 +2565,55 @@ mm_file_get <- function(project, file, path_out, version = NULL,
 #' @param project,file,version Character. The fetch that failed its checksum.
 #' @param path_out Character. The fetched file.
 #' @return List: `ok`, `reason`, `changed` (the version that last changed the
-#'   file) and `previous` (the change before it).
+#'   file) and `previous` (the version before it).
 #' @keywords internal
 mm_rebuilt_check <- function(project, file, version, path_out) {
   no <- function(reason) list(ok = FALSE, reason = reason)
-  hist <- mm_py_json(
-    c("file-history", "--project", project, "--path", file),
-    paste("the history of", file)
-  )
-  nums <- vapply(hist, function(h) mm_version_num(h$version),
-                 integer(1))
-  diffs <- vapply(hist, function(h) isTRUE(h$diff), logical(1))
-  v_num <- mm_version_num(version)
-  at <- which(!is.na(nums) & nums <= v_num)
-  if (!length(at)) {
-    return(no(paste0("no change to ", file, " at or before ", version,
-                     " in its history")))
+  record <- function(v) {
+    mm_py_json(c("changeset", "--project", project, "--version", v),
+               paste("the changes of", project, v))
   }
-  l <- at[which.max(nums[at])]
-  changed <- paste0("v", nums[[l]])
-  if (!diffs[[l]]) {
+  # The entry for `file` in a version record, and whether it was a diff;
+  # NULL when the version did not change the file.
+  entry_of <- function(info) {
+    for (k in c("added", "updated", "removed")) {
+      for (f in info$changes[[k]]) {
+        if (identical(f$path, file)) {
+          return(list(diff = identical(k, "updated") && !is.null(f$diff)))
+        }
+      }
+    }
+    NULL
+  }
+
+  info <- record(version)
+  hit <- entry_of(info)
+  changed <- version
+  if (is.null(hit)) {
+    hist <- mm_py_json(
+      c("file-history", "--project", project, "--path", file),
+      paste("the history of", file)
+    )
+    nums <- vapply(hist, function(h) mm_version_num(h$version),
+                   integer(1))
+    v_num <- mm_version_num(version)
+    at <- which(!is.na(nums) & nums <= v_num)
+    if (!length(at)) {
+      return(no(paste0("no change to ", file, " at or before ", version,
+                       " in its history")))
+    }
+    changed <- paste0("v", max(nums[at]))
+    info <- record(changed)
+    hit <- entry_of(info)
+    if (is.null(hit)) {
+      return(no(paste0("the record of ", changed, " does not name ", file)))
+    }
+  }
+  if (!hit$diff) {
     return(no(paste0(file, " was uploaded whole at ", changed,
                      ", not as a diff, so the bytes must match")))
   }
-  before <- which(!is.na(nums) & nums < nums[[l]])
-  if (!length(before)) {
-    return(no(paste0("no version of ", file, " before ", changed)))
-  }
-  previous <- paste0("v", max(nums[before]))
-
-  info <- mm_py_json(
-    c("changeset", "--project", project, "--version", changed),
-    paste("the changes of", project, changed)
-  )
+  previous <- paste0("v", mm_version_num(changed) - 1L)
   summary <- info$changesets[[file]]$summary
   if (!length(summary)) {
     return(no(paste0("the server recorded no changeset summary for ", file,
