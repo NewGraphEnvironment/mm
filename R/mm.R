@@ -2609,8 +2609,9 @@ mm_file_get <- function(project, file, path_out, version = NULL,
     got <- digest::digest(file = path_out, algo = "sha1")
     if (!identical(got, expected)) {
       rebuilt <- if (grepl("\\.(gpkg|sqlite)$", file, ignore.case = TRUE)) {
-        # The check makes three more server calls; one failing must refuse the
-        # file like any other failed check, never leave it in place.
+        # The check makes more server calls (two to four reads and a download);
+        # one failing must refuse the file like any other failed check, never
+        # leave it in place.
         tryCatch(
           mm_rebuilt_check(project, file, resolved, path_out),
           error = function(e) {
