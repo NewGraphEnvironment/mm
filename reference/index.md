@@ -21,6 +21,8 @@ Ask the server about workspaces, projects and files, and fetch one file.
   : Fetch One File From a Mergin Project Without Cloning It
 - [`mm_collaborators()`](https://www.newgraphenvironment.com/mm/reference/mm_collaborators.md)
   : List Collaborators on Mergin Projects
+- [`mm_workspace_usage()`](https://www.newgraphenvironment.com/mm/reference/mm_workspace_usage.md)
+  : Storage a Mergin Workspace Uses Against Its Quota
 
 ## History
 
@@ -49,6 +51,8 @@ Create, download, sync and inspect a project on disk.
   : Sync a Mergin Project
 - [`mm_status()`](https://www.newgraphenvironment.com/mm/reference/mm_status.md)
   : Show the Sync Status of a Mergin Project
+- [`mm_local_version()`](https://www.newgraphenvironment.com/mm/reference/mm_local_version.md)
+  : The Version a Local Copy Was Last Synced To
 - [`mm_conflicts()`](https://www.newgraphenvironment.com/mm/reference/mm_conflicts.md)
   : Which Files in a Mergin Project Are in Conflict
 - [`mm_project_name()`](https://www.newgraphenvironment.com/mm/reference/mm_project_name.md)

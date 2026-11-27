@@ -7,9 +7,9 @@ mm creates, downloads, pulls, pushes and syncs [Mergin
 Maps](https://merginmaps.com) projects from R, reads a project’s version
 history and changesets, and fetches one file at a given version without
 cloning the project. The `mergin` command-line client exits 0 when
-several operations fail, so mm judges each one by what it left on disk
-or on the server rather than by its exit code: a sync that did not land
-is an error, not a green line.
+several operations fail, so mm judges a create, download, push or sync
+by what it left on disk or on the server rather than by its exit code: a
+sync that did not land is an error, not a green line.
 
 ## Installation
 

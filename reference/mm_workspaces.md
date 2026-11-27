@@ -29,7 +29,9 @@ Other mergin:
 [`mm_download()`](https://www.newgraphenvironment.com/mm/reference/mm_download.md),
 [`mm_file_get()`](https://www.newgraphenvironment.com/mm/reference/mm_file_get.md),
 [`mm_files()`](https://www.newgraphenvironment.com/mm/reference/mm_files.md),
-[`mm_list()`](https://www.newgraphenvironment.com/mm/reference/mm_list.md)
+[`mm_list()`](https://www.newgraphenvironment.com/mm/reference/mm_list.md),
+[`mm_local_version()`](https://www.newgraphenvironment.com/mm/reference/mm_local_version.md),
+[`mm_workspace_usage()`](https://www.newgraphenvironment.com/mm/reference/mm_workspace_usage.md)
 
 ## Examples
 

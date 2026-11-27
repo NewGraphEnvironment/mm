@@ -51,6 +51,8 @@ Other mergin:
 [`mm_download()`](https://www.newgraphenvironment.com/mm/reference/mm_download.md),
 [`mm_file_get()`](https://www.newgraphenvironment.com/mm/reference/mm_file_get.md),
 [`mm_list()`](https://www.newgraphenvironment.com/mm/reference/mm_list.md),
+[`mm_local_version()`](https://www.newgraphenvironment.com/mm/reference/mm_local_version.md),
+[`mm_workspace_usage()`](https://www.newgraphenvironment.com/mm/reference/mm_workspace_usage.md),
 [`mm_workspaces()`](https://www.newgraphenvironment.com/mm/reference/mm_workspaces.md)
 
 ## Examples

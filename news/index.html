@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mm</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -34,8 +34,15 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.0.0.9000" id="mm-0009000-development-version">mm 0.0.0.9000 (development version)<a class="anchor" aria-label="anchor" href="#mm-0009000-development-version"></a></h2>
-<ul><li>First version of the client: create, download, pull, push and sync a Mergin Maps project; read its history, changesets and conflicts; list workspaces, projects, files and collaborators; fetch one file at a version without cloning; share and remove; and check the Python stack with <code><a href="../reference/mm_healthcheck.html">mm_healthcheck()</a></code>. Each operation is judged by its effect on disk or on the server, not by the client’s exit code (<a href="https://github.com/NewGraphEnvironment/mm/issues/1" class="external-link">#1</a>).</li>
+<h2 class="pkg-version" data-toc-text="0.1.0" id="mm-010">mm 0.1.0<a class="anchor" aria-label="anchor" href="#mm-010"></a></h2>
+<p>First release: an R client for Mergin Maps. Create, download, pull, push and sync a project; read its history, changesets and conflicts; list workspaces, projects, files and collaborators; fetch one file at a version without cloning; share and remove; check the Python stack with <code><a href="../reference/mm_healthcheck.html">mm_healthcheck()</a></code>. A create, download, push or sync is judged by its effect on disk or on the server, not by the client’s exit code (<a href="https://github.com/NewGraphEnvironment/mm/issues/1" class="external-link">#1</a>). See the <a href="https://www.newgraphenvironment.com/mm/reference/">reference</a> for every function.</p>
+<p>Since the first development version (<a href="https://github.com/NewGraphEnvironment/mm/issues/2" class="external-link">#2</a>):</p>
+<ul><li>
+<code><a href="../reference/mm_changeset.html">mm_changeset()</a></code> keeps three fields the version record carries about the version itself, as attributes: <code>user_agent</code> (the client that pushed it), <code>author</code> and <code>created</code>. Two new columns say which updates were pushed as a geodiff and, where the changeset carries a summary, that diff’s per-table row counts.</li>
+<li>
+<code><a href="../reference/mm_file_get.html">mm_file_get()</a></code> accepts a GeoPackage the server rebuilt from geodiffs at a version that changed the file, even where the server’s history of the file no longer reaches it. It looked the change up only in that history, which covers a path only from its latest add or removal, and refused the file. A version the history does not reach and which did not change the file is still refused, with a message saying so.</li>
+<li>
+<code><a href="../reference/mm_local_version.html">mm_local_version()</a></code> is exported, and <code><a href="../reference/mm_workspace_usage.html">mm_workspace_usage()</a></code> is new: a workspace’s storage against its quota.</li>
 </ul></div>
   </main></div>
 

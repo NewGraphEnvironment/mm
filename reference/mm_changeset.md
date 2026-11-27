@@ -24,12 +24,19 @@ mm_changeset(project, version)
 
 Tibble with columns `project`, `version`, `change` (one of `"added"`,
 `"removed"`, `"updated"`), `path`, `size`, `checksum`, `mtime` (POSIXct,
-UTC).
+UTC), `diff` (`TRUE` for an update pushed as a geodiff rather than as
+the whole file) and `geodiff` (a list column: for a diff whose changeset
+carries a summary, a tibble of `table`, `insert`, `update` and `delete`
+row counts; `NULL` otherwise). The version itself is described by three
+attributes: `user_agent` (the client that pushed it, which tells, for
+example, the mobile app from the QGIS plugin or a script), `author` and
+`created` (POSIXct, UTC); each is `NA` when the server gave none.
 
 ## Examples
 
 ``` r
 if (FALSE) { # \dontrun{
-mm_changeset("acme/river_survey", "v86")
+cs <- mm_changeset("acme/river_survey", "v86")
+attr(cs, "user_agent")
 } # }
 ```
