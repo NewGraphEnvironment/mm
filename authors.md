@@ -11,7 +11,7 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/NewGraphEnvironment/mm/blob/v0.1.0/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/NewGraphEnvironment/mm/blob/main/DESCRIPTION)
 
 Irvine A (2026). *mm: An R Client for 'Mergin Maps'*. R package version
 0.1.0, <https://github.com/NewGraphEnvironment/mm>.
