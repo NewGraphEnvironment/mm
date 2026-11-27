@@ -35,6 +35,8 @@ Other mergin:
 \code{\link{mm_download}()},
 \code{\link{mm_file_get}()},
 \code{\link{mm_files}()},
+\code{\link{mm_local_version}()},
+\code{\link{mm_workspace_usage}()},
 \code{\link{mm_workspaces}()}
 }
 \concept{mergin}

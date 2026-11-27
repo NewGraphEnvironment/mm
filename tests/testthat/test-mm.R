@@ -229,7 +229,7 @@ test_that("mm_changes_to_tibble handles empty changes", {
   expect_equal(nrow(result), 0)
   expect_named(result,
                c("project", "version", "change", "path", "size",
-                 "checksum", "mtime"))
+                 "checksum", "mtime", "diff", "geodiff"))
 })
 
 test_that("mm_diff rejects bad args", {

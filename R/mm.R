@@ -1162,14 +1162,22 @@ mm_project_name <- function(path) {
   name
 }
 
-#' Local synced version from .mergin/mergin.json
+#' The Version a Local Copy Was Last Synced To
 #'
 #' The version the local directory was last synced to. `NA_character_` when
 #' the metadata file is missing or unreadable.
 #'
 #' @param path Character. Path to the local Mergin project directory.
 #' @return Character version string (e.g., `"v194"`), or `NA_character_`.
-#' @keywords internal
+#' @examples
+#' d <- fs::path(tempdir(), "demo")
+#' fs::dir_create(fs::path(d, ".mergin"))
+#' jsonlite::write_json(list(version = "v12"),
+#'                      fs::path(d, ".mergin", "mergin.json"), auto_unbox = TRUE)
+#' mm_local_version(d)
+#' mm_local_version(tempdir())
+#' @family mergin
+#' @export
 mm_local_version <- function(path) {
   meta_path <- fs::path(fs::path_expand(path), ".mergin", "mergin.json")
   version <- tryCatch(
@@ -1462,11 +1470,19 @@ mm_chk_version <- function(version, allow_null = FALSE,
 #'
 #' @return Tibble with columns `project`, `version`, `change` (one of
 #'   `"added"`, `"removed"`, `"updated"`), `path`, `size`, `checksum`,
-#'   `mtime` (POSIXct, UTC).
+#'   `mtime` (POSIXct, UTC), `diff` (`TRUE` for an update pushed as a geodiff
+#'   rather than as the whole file) and `geodiff` (a list column: for a diff
+#'   whose changeset carries a summary, a tibble of `table`, `insert`,
+#'   `update` and `delete` row counts; `NULL` otherwise). The version itself is
+#'   described by three attributes: `user_agent` (the client that pushed it,
+#'   which tells, for example, the mobile app from the QGIS plugin or a
+#'   script), `author` and `created` (POSIXct, UTC); each is `NA` when the
+#'   server gave none.
 #'
 #' @examples
 #' \dontrun{
-#' mm_changeset("acme/river_survey", "v86")
+#' cs <- mm_changeset("acme/river_survey", "v86")
+#' attr(cs, "user_agent")
 #' }
 #' @export
 mm_changeset <- function(project, version) {
@@ -1485,7 +1501,18 @@ mm_changeset <- function(project, version) {
 
   info <- jsonlite::fromJSON(paste(out, collapse = ""),
                              simplifyDataFrame = FALSE)
-  mm_changes_to_tibble(info$changes, project, version)
+  res <- mm_changes_to_tibble(info$changes, project, version,
+                              info$changesets)
+  scalar <- function(x) {
+    if (is.null(x) || length(x) != 1L || is.list(x)) NA_character_ else
+      as.character(x)
+  }
+  attr(res, "user_agent") <- scalar(info$user_agent)
+  attr(res, "author") <- scalar(info$author)
+  attr(res, "created") <- as.POSIXct(sub("Z$", "", scalar(info$created)),
+                                     format = "%Y-%m-%dT%H:%M:%OS",
+                                     tz = "UTC")
+  res
 }
 
 #' Flatten a mergin changes dict into a long tibble
@@ -1494,14 +1521,19 @@ mm_changeset <- function(project, version) {
 #'   of file dicts.
 #' @param project Character scalar.
 #' @param version Character scalar.
+#' @param changesets List keyed by path, each holding the geodiff `summary` of
+#'   a file updated as a diff, as the version record carries it. `NULL` when
+#'   there are none.
 #' @return Tibble with columns project, version, change, path, size,
-#'   checksum, mtime.
+#'   checksum, mtime, diff, geodiff.
 #' @keywords internal
-mm_changes_to_tibble <- function(changes, project, version) {
+mm_changes_to_tibble <- function(changes, project, version,
+                                 changesets = NULL) {
   empty <- tibble::tibble(
     project = character(), version = character(), change = character(),
     path = character(), size = double(), checksum = character(),
-    mtime = as.POSIXct(character(), tz = "UTC")
+    mtime = as.POSIXct(character(), tz = "UTC"), diff = logical(),
+    geodiff = list()
   )
   types <- c("added", "removed", "updated")
   unknown <- setdiff(names(changes), types)
@@ -1510,20 +1542,45 @@ mm_changes_to_tibble <- function(changes, project, version) {
       "Ignoring unknown change types in {project} {version}: {unknown}"
     )
   }
+  # A size, checksum or mtime the server left out, or sent as JSON null, is NA
+  # rather than an error.
+  fld <- function(files, key, na) {
+    vapply(files, function(f) {
+      v <- f[[key]]
+      if (is.null(v) || length(v) != 1L || is.list(v)) na else v
+    }, na)
+  }
+  summary_of <- function(path) {
+    s <- changesets[[path]]$summary
+    if (!length(s)) return(NULL)
+    tibble::tibble(
+      table = vapply(s, function(x) as.character(x$table), character(1)),
+      insert = vapply(s, function(x) as.numeric(x$insert), numeric(1)),
+      update = vapply(s, function(x) as.numeric(x$update), numeric(1)),
+      delete = vapply(s, function(x) as.numeric(x$delete), numeric(1))
+    )
+  }
   rows <- lapply(types, function(t) {
     files <- changes[[t]]
     if (length(files) == 0) return(empty)
+    path <- vapply(files, function(f) as.character(f$path), character(1))
+    diff <- identical(t, "updated") &
+      vapply(files, function(f) !is.null(f$diff), logical(1))
     tibble::tibble(
       project = project,
       version = version,
       change = t,
-      path = vapply(files, `[[`, character(1), "path"),
-      size = vapply(files, `[[`, numeric(1), "size"),
-      checksum = vapply(files, `[[`, character(1), "checksum"),
+      path = path,
+      size = fld(files, "size", NA_real_),
+      checksum = fld(files, "checksum", NA_character_),
       mtime = as.POSIXct(
-        vapply(files, `[[`, character(1), "mtime"),
+        fld(files, "mtime", NA_character_),
         format = "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"
-      )
+      ),
+      diff = diff,
+      geodiff = lapply(seq_along(path), function(i) {
+        if (diff[[i]]) summary_of(path[[i]]) else NULL
+      })
     )
   })
   result <- do.call(rbind, rows)
@@ -2079,8 +2136,8 @@ mm_py_run <- function(args, what = NULL, error = TRUE) {
 
 #' Run a `mergin_history.py` subcommand and parse its JSON
 #'
-#' The exit code alone is not trusted anywhere in this subsystem, so a run that
-#' exits 0 with unparseable output is an error rather than an empty result.
+#' The helper's exit code alone is not trusted, so a run that exits 0 with
+#' unparseable output is an error rather than an empty result.
 #'
 #' @param args Character vector of arguments after the script path.
 #' @param what Character. What was being fetched, for messages.
@@ -2168,6 +2225,55 @@ mm_workspace_default <- function() {
     "\nPass `workspace =` explicitly. Visible: ", seen,
     call. = FALSE
   )
+}
+
+#' Storage a Mergin Workspace Uses Against Its Quota
+#'
+#' Reads the workspace's usage record from the server, so a caller can check
+#' that a large push fits before making it.
+#'
+#' @param workspace Character. Workspace name. `NULL` (default) resolves the
+#'   one this account owns - see [mm_workspaces()].
+#'
+#' @return One-row tibble: `workspace`, `storage_usage` and `storage_quota`
+#'   (bytes).
+#'
+#' @examples
+#' \dontrun{
+#' u <- mm_workspace_usage()
+#' u$storage_quota - u$storage_usage
+#' }
+#' @family mergin
+#' @export
+mm_workspace_usage <- function(workspace = NULL) {
+  if (is.null(workspace)) {
+    workspace <- mm_workspace_default()
+  }
+  chk::chk_string(workspace)
+  ws <- mm_workspaces()
+  id <- ws$id[!is.na(ws$name) & ws$name == workspace]
+  if (length(id) != 1L || is.na(id)) {
+    stop("Workspace not visible to this account: ", workspace,
+         "\nVisible: ",
+         if (nrow(ws)) paste(ws$name, collapse = ", ") else "none",
+         call. = FALSE)
+  }
+  u <- mm_py_json(c("workspace-usage", "--id", id),
+                  paste("the usage of", workspace))
+  num <- function(x) {
+    if (is.null(x) || length(x) != 1L || is.list(x)) NA_real_ else
+      as.numeric(x)
+  }
+  out <- tibble::tibble(
+    workspace = workspace,
+    storage_usage = num(u$storage$usage),
+    storage_quota = num(u$storage$quota)
+  )
+  if (is.na(out$storage_usage) || is.na(out$storage_quota)) {
+    stop("The usage record for ", workspace, " carries no storage usage ",
+         "and quota.", call. = FALSE)
+  }
+  out
 }
 
 #' List Mergin Projects Without Cloning Them
@@ -2504,8 +2610,9 @@ mm_file_get <- function(project, file, path_out, version = NULL,
     got <- digest::digest(file = path_out, algo = "sha1")
     if (!identical(got, expected)) {
       rebuilt <- if (grepl("\\.(gpkg|sqlite)$", file, ignore.case = TRUE)) {
-        # The check makes three more server calls; one failing must refuse the
-        # file like any other failed check, never leave it in place.
+        # The check makes more server calls (up to three reads, then one
+        # download when they pass); one failing must refuse the file like any
+        # other failed check, never leave it in place.
         tryCatch(
           mm_rebuilt_check(project, file, resolved, path_out),
           error = function(e) {
@@ -2549,10 +2656,16 @@ mm_file_get <- function(project, file, path_out, version = NULL,
 #' `PRAGMA integrity_check` and held exactly its predecessor's rows plus the
 #' diff's inserts minus its deletes.
 #'
-#' So that is the test here. `version` may be one where the file did not
-#' change; its record then says nothing about the file, so the last change at
-#' or before it is found in the file's history. A change that was not a diff
-#' was uploaded whole and must match by checksum, so it is refused.
+#' So that is the test here. The record of `version` itself is read first:
+#' when the file changed there, it says whether as a diff. Only when it did not
+#' is the file's history asked for the last change at or before `version`. The
+#' history cannot be read first, because the server's history of a path covers
+#' it only from its latest add or removal (measured 2026-11-27: a path removed
+#' at v110 had a history of that removal alone, and one added again at v161 had
+#' nothing before v161, so two of three sampled rebuilt fetches were refused).
+#' A change that was not a diff was uploaded
+#' whole and must match by checksum, so it is refused. The rows are counted
+#' against the version just before the change.
 #'
 #' The checks run on temporary copies: opening a WAL-mode file read-only
 #' creates `-wal` and `-shm` beside it, and nothing may land beside `path_out`.
@@ -2560,39 +2673,55 @@ mm_file_get <- function(project, file, path_out, version = NULL,
 #' @param project,file,version Character. The fetch that failed its checksum.
 #' @param path_out Character. The fetched file.
 #' @return List: `ok`, `reason`, `changed` (the version that last changed the
-#'   file) and `previous` (the change before it).
+#'   file) and `previous` (the version before it).
 #' @keywords internal
 mm_rebuilt_check <- function(project, file, version, path_out) {
   no <- function(reason) list(ok = FALSE, reason = reason)
-  hist <- mm_py_json(
-    c("file-history", "--project", project, "--path", file),
-    paste("the history of", file)
-  )
-  nums <- vapply(hist, function(h) mm_version_num(h$version),
-                 integer(1))
-  diffs <- vapply(hist, function(h) isTRUE(h$diff), logical(1))
-  v_num <- mm_version_num(version)
-  at <- which(!is.na(nums) & nums <= v_num)
-  if (!length(at)) {
-    return(no(paste0("no change to ", file, " at or before ", version,
-                     " in its history")))
+  record <- function(v) {
+    mm_py_json(c("changeset", "--project", project, "--version", v),
+               paste("the changes of", project, v))
   }
-  l <- at[which.max(nums[at])]
-  changed <- paste0("v", nums[[l]])
-  if (!diffs[[l]]) {
+  # The entry for `file` in a version record, and whether it was a diff;
+  # NULL when the version did not change the file.
+  entry_of <- function(info) {
+    for (k in c("added", "updated", "removed")) {
+      for (f in info$changes[[k]]) {
+        if (identical(f$path, file)) {
+          return(list(diff = identical(k, "updated") && !is.null(f$diff)))
+        }
+      }
+    }
+    NULL
+  }
+
+  info <- record(version)
+  hit <- entry_of(info)
+  changed <- version
+  if (is.null(hit)) {
+    hist <- mm_py_json(
+      c("file-history", "--project", project, "--path", file),
+      paste("the history of", file)
+    )
+    nums <- vapply(hist, function(h) mm_version_num(h$version),
+                   integer(1))
+    v_num <- mm_version_num(version)
+    at <- which(!is.na(nums) & nums <= v_num)
+    if (!length(at)) {
+      return(no(paste0("no change to ", file, " at or before ", version,
+                       " in its history")))
+    }
+    changed <- paste0("v", max(nums[at]))
+    info <- record(changed)
+    hit <- entry_of(info)
+    if (is.null(hit)) {
+      return(no(paste0("the record of ", changed, " does not name ", file)))
+    }
+  }
+  if (!hit$diff) {
     return(no(paste0(file, " was uploaded whole at ", changed,
                      ", not as a diff, so the bytes must match")))
   }
-  before <- which(!is.na(nums) & nums < nums[[l]])
-  if (!length(before)) {
-    return(no(paste0("no version of ", file, " before ", changed)))
-  }
-  previous <- paste0("v", max(nums[before]))
-
-  info <- mm_py_json(
-    c("changeset", "--project", project, "--version", changed),
-    paste("the changes of", project, changed)
-  )
+  previous <- paste0("v", mm_version_num(changed) - 1L)
   summary <- info$changesets[[file]]$summary
   if (!length(summary)) {
     return(no(paste0("the server recorded no changeset summary for ", file,

@@ -2,7 +2,7 @@
 % Please edit documentation in R/mm.R
 \name{mm_local_version}
 \alias{mm_local_version}
-\title{Local synced version from .mergin/mergin.json}
+\title{The Version a Local Copy Was Last Synced To}
 \usage{
 mm_local_version(path)
 }
@@ -16,4 +16,22 @@ Character version string (e.g., \code{"v194"}), or \code{NA_character_}.
 The version the local directory was last synced to. \code{NA_character_} when
 the metadata file is missing or unreadable.
 }
-\keyword{internal}
+\examples{
+d <- fs::path(tempdir(), "demo")
+fs::dir_create(fs::path(d, ".mergin"))
+jsonlite::write_json(list(version = "v12"),
+                     fs::path(d, ".mergin", "mergin.json"), auto_unbox = TRUE)
+mm_local_version(d)
+mm_local_version(tempdir())
+}
+\seealso{
+Other mergin: 
+\code{\link{mm_conflicts}()},
+\code{\link{mm_download}()},
+\code{\link{mm_file_get}()},
+\code{\link{mm_files}()},
+\code{\link{mm_list}()},
+\code{\link{mm_workspace_usage}()},
+\code{\link{mm_workspaces}()}
+}
+\concept{mergin}

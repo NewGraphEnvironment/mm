@@ -19,9 +19,10 @@ host or private repository.
 The measured behaviour behind each is in `research/mergin_client_behaviour.md`.
 
 - **The CLI's exit code is not a verdict.** `mergin` exits 0 on most failures it
-  handles (`Error: `, `Invalid project directory`, `Cancelling...`). Every
-  operation is judged by a side effect on disk or on the server; a stdout match is
-  only ever a stable prefix.
+  handles (`Error: `, `Invalid project directory`, `Cancelling...`). A create,
+  download, push or sync is judged by a side effect on disk or on the server; a
+  stdout match is only ever a stable prefix. A pull, remove, status, share and
+  collaborators read still trust the exit code (#4).
 - **A download is pinned and judged by `.mergin/mergin.json`**, which the client
   writes last. It downloads into a directory this call created (`dir.create()` is
   the proof of ownership), deletes only that, and moves the copy with

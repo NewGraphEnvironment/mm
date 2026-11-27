@@ -204,6 +204,17 @@ def cmd_workspaces(args: argparse.Namespace) -> None:
     json.dump(rows, sys.stdout)
 
 
+def cmd_workspace_usage(args: argparse.Namespace) -> None:
+    """Emit a workspace's usage record as JSON, as the server returns it.
+
+    `MerginClient.workspace_usage()` reads `/v1/workspace/<id>/usage`. The
+    record carries storage, history and editor counts against their quotas;
+    the R wrapper keeps storage.
+    """
+    client = build_client()
+    json.dump(client.workspace_usage(args.id), sys.stdout)
+
+
 def cmd_projects_list(args: argparse.Namespace) -> None:
     """Emit every project in a workspace as JSON.
 
@@ -468,6 +479,10 @@ def main() -> None:
 
     p_w = sub.add_parser("workspaces", help="Workspaces this account can see")
     p_w.set_defaults(func=cmd_workspaces)
+
+    p_wu = sub.add_parser("workspace-usage", help="A workspace's usage")
+    p_wu.add_argument("--id", required=True, type=int)
+    p_wu.set_defaults(func=cmd_workspace_usage)
 
     p_pl = sub.add_parser("projects-list", help="Projects in a workspace")
     p_pl.add_argument("--namespace", required=True)
