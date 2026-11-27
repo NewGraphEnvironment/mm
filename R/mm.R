@@ -1162,14 +1162,22 @@ mm_project_name <- function(path) {
   name
 }
 
-#' Local synced version from .mergin/mergin.json
+#' The Version a Local Copy Was Last Synced To
 #'
 #' The version the local directory was last synced to. `NA_character_` when
 #' the metadata file is missing or unreadable.
 #'
 #' @param path Character. Path to the local Mergin project directory.
 #' @return Character version string (e.g., `"v194"`), or `NA_character_`.
-#' @keywords internal
+#' @examples
+#' d <- fs::path(tempdir(), "demo")
+#' fs::dir_create(fs::path(d, ".mergin"))
+#' jsonlite::write_json(list(version = "v12"),
+#'                      fs::path(d, ".mergin", "mergin.json"), auto_unbox = TRUE)
+#' mm_local_version(d)
+#' mm_local_version(tempdir())
+#' @family mergin
+#' @export
 mm_local_version <- function(path) {
   meta_path <- fs::path(fs::path_expand(path), ".mergin", "mergin.json")
   version <- tryCatch(
@@ -1462,11 +1470,18 @@ mm_chk_version <- function(version, allow_null = FALSE,
 #'
 #' @return Tibble with columns `project`, `version`, `change` (one of
 #'   `"added"`, `"removed"`, `"updated"`), `path`, `size`, `checksum`,
-#'   `mtime` (POSIXct, UTC).
+#'   `mtime` (POSIXct, UTC), `diff` (`TRUE` for an update pushed as a geodiff
+#'   rather than as the whole file) and `geodiff` (a list column: for a diff,
+#'   a tibble of `table`, `insert`, `update` and `delete` row counts; `NULL`
+#'   otherwise). The version itself is described by three attributes:
+#'   `user_agent` (the client that pushed it: the mobile app, the QGIS plugin
+#'   or a script), `author` and `created` (POSIXct, UTC); each is `NA` when the
+#'   server gave none.
 #'
 #' @examples
 #' \dontrun{
-#' mm_changeset("acme/river_survey", "v86")
+#' cs <- mm_changeset("acme/river_survey", "v86")
+#' attr(cs, "user_agent")
 #' }
 #' @export
 mm_changeset <- function(project, version) {
@@ -1485,7 +1500,18 @@ mm_changeset <- function(project, version) {
 
   info <- jsonlite::fromJSON(paste(out, collapse = ""),
                              simplifyDataFrame = FALSE)
-  mm_changes_to_tibble(info$changes, project, version)
+  res <- mm_changes_to_tibble(info$changes, project, version,
+                              info$changesets)
+  scalar <- function(x) {
+    if (is.null(x) || length(x) != 1L || is.list(x)) NA_character_ else
+      as.character(x)
+  }
+  attr(res, "user_agent") <- scalar(info$user_agent)
+  attr(res, "author") <- scalar(info$author)
+  attr(res, "created") <- as.POSIXct(sub("Z$", "", scalar(info$created)),
+                                     format = "%Y-%m-%dT%H:%M:%OS",
+                                     tz = "UTC")
+  res
 }
 
 #' Flatten a mergin changes dict into a long tibble
@@ -1494,14 +1520,19 @@ mm_changeset <- function(project, version) {
 #'   of file dicts.
 #' @param project Character scalar.
 #' @param version Character scalar.
+#' @param changesets List keyed by path, each holding the geodiff `summary` of
+#'   a file updated as a diff, as the version record carries it. `NULL` when
+#'   there are none.
 #' @return Tibble with columns project, version, change, path, size,
-#'   checksum, mtime.
+#'   checksum, mtime, diff, geodiff.
 #' @keywords internal
-mm_changes_to_tibble <- function(changes, project, version) {
+mm_changes_to_tibble <- function(changes, project, version,
+                                 changesets = NULL) {
   empty <- tibble::tibble(
     project = character(), version = character(), change = character(),
     path = character(), size = double(), checksum = character(),
-    mtime = as.POSIXct(character(), tz = "UTC")
+    mtime = as.POSIXct(character(), tz = "UTC"), diff = logical(),
+    geodiff = list()
   )
   types <- c("added", "removed", "updated")
   unknown <- setdiff(names(changes), types)
@@ -1510,20 +1541,44 @@ mm_changes_to_tibble <- function(changes, project, version) {
       "Ignoring unknown change types in {project} {version}: {unknown}"
     )
   }
+  # A field the server left out (or sent empty) is NA, never an error.
+  fld <- function(files, key, na) {
+    vapply(files, function(f) {
+      v <- f[[key]]
+      if (is.null(v) || length(v) != 1L || is.list(v)) na else v
+    }, na)
+  }
+  summary_of <- function(path) {
+    s <- changesets[[path]]$summary
+    if (!length(s)) return(NULL)
+    tibble::tibble(
+      table = vapply(s, function(x) as.character(x$table), character(1)),
+      insert = vapply(s, function(x) as.numeric(x$insert), numeric(1)),
+      update = vapply(s, function(x) as.numeric(x$update), numeric(1)),
+      delete = vapply(s, function(x) as.numeric(x$delete), numeric(1))
+    )
+  }
   rows <- lapply(types, function(t) {
     files <- changes[[t]]
     if (length(files) == 0) return(empty)
+    path <- vapply(files, function(f) as.character(f$path), character(1))
+    diff <- identical(t, "updated") &
+      vapply(files, function(f) !is.null(f$diff), logical(1))
     tibble::tibble(
       project = project,
       version = version,
       change = t,
-      path = vapply(files, `[[`, character(1), "path"),
-      size = vapply(files, `[[`, numeric(1), "size"),
-      checksum = vapply(files, `[[`, character(1), "checksum"),
+      path = path,
+      size = fld(files, "size", NA_real_),
+      checksum = fld(files, "checksum", NA_character_),
       mtime = as.POSIXct(
-        vapply(files, `[[`, character(1), "mtime"),
+        fld(files, "mtime", NA_character_),
         format = "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"
-      )
+      ),
+      diff = diff,
+      geodiff = lapply(seq_along(path), function(i) {
+        if (diff[[i]]) summary_of(path[[i]]) else NULL
+      })
     )
   })
   result <- do.call(rbind, rows)
@@ -2168,6 +2223,56 @@ mm_workspace_default <- function() {
     "\nPass `workspace =` explicitly. Visible: ", seen,
     call. = FALSE
   )
+}
+
+#' Storage a Mergin Workspace Uses Against Its Quota
+#'
+#' Reads the workspace's usage record from the server, so a caller can check
+#' that a large push fits before making it. A quota of `0` is the server
+#' refusing storage, not an unknown.
+#'
+#' @param workspace Character. Workspace name. `NULL` (default) resolves the
+#'   one this account owns - see [mm_workspaces()].
+#'
+#' @return One-row tibble: `workspace`, `storage_usage` and `storage_quota`
+#'   (bytes).
+#'
+#' @examples
+#' \dontrun{
+#' u <- mm_workspace_usage()
+#' u$storage_quota - u$storage_usage
+#' }
+#' @family mergin
+#' @export
+mm_workspace_usage <- function(workspace = NULL) {
+  if (is.null(workspace)) {
+    workspace <- mm_workspace_default()
+  }
+  chk::chk_string(workspace)
+  ws <- mm_workspaces()
+  id <- ws$id[!is.na(ws$name) & ws$name == workspace]
+  if (length(id) != 1L || is.na(id)) {
+    stop("Workspace not visible to this account: ", workspace,
+         "\nVisible: ",
+         if (nrow(ws)) paste(ws$name, collapse = ", ") else "none",
+         call. = FALSE)
+  }
+  u <- mm_py_json(c("workspace-usage", "--id", id),
+                  paste("the usage of", workspace))
+  num <- function(x) {
+    if (is.null(x) || length(x) != 1L || is.list(x)) NA_real_ else
+      as.numeric(x)
+  }
+  out <- tibble::tibble(
+    workspace = workspace,
+    storage_usage = num(u$storage$usage),
+    storage_quota = num(u$storage$quota)
+  )
+  if (is.na(out$storage_usage) || is.na(out$storage_quota)) {
+    stop("The usage record for ", workspace, " carries no storage usage ",
+         "and quota.", call. = FALSE)
+  }
+  out
 }
 
 #' List Mergin Projects Without Cloning Them

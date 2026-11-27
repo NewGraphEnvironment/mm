@@ -162,8 +162,17 @@ fake_mergin_py <- c(
   '  v <- opt("--version")',
   "  hit <- Filter(function(x) identical(x$name, v), st$server)[[1]]",
   "  ck <- chr(hit$checksums); pp <- chr(hit$paths)",
-  "  files <- lapply(seq_along(pp), function(i) list(path = pp[i], checksum = if (length(ck)) ck[i] else NULL))",
-  "  cat(jsonlite::toJSON(list(changes = list(added = files, updated = list(), removed = list())), auto_unbox = TRUE))",
+  '  f <- function(p, c = NULL) list(path = p, size = 1, checksum = c, mtime = "2026-11-19T00:00:00Z")',
+  "  files <- lapply(seq_along(pp), function(i) f(pp[i], if (length(ck)) ck[i] else NULL))",
+  "  # `diffs`: paths this version updated as a geodiff, each with its summary.",
+  '  upd <- lapply(hit$diffs, function(d) c(f(d$path), list(diff = list(path = paste0(d$path, "-diff"), size = 1))))',
+  "  cs <- lapply(hit$diffs, function(d) list(summary = d$summary))",
+  "  names(cs) <- vapply(hit$diffs, function(d) d$path, character(1))",
+  '  rec <- list(name = v, author = hit$author, created = hit$created %||% "2026-11-19T00:00:00Z",',
+  "              user_agent = hit$user_agent,",
+  "              changes = list(added = files, updated = upd, removed = list()),",
+  "              changesets = if (length(cs)) cs else structure(list(), names = character(0)))",
+  "  cat(jsonlite::toJSON(Filter(Negate(is.null), rec), auto_unbox = TRUE))",
   "}"
 )
 

@@ -348,3 +348,42 @@ test_that("exit 0 with unusable output is an error, not an empty result", {
   expect_error(mm_py_json("workspaces", "the workspace list"),
                "no usable JSON")
 })
+
+# ---- workspace usage ---------------------------------------------------------
+
+usage_record <- list(storage = list(quota = 53687091200, usage = 10905638736),
+                     editors = list(quota = 5, editors_count = 2))
+
+test_that("workspace usage resolves the name to its id and keeps storage", {
+  asked <- NULL
+  local_mocked_bindings(
+    mm_py_json = function(args, what) {
+      if (identical(args[[1]], "workspaces")) return(live_workspaces)
+      asked <<- args
+      usage_record
+    }
+  )
+  u <- mm_workspace_usage()
+  expect_equal(asked, c("workspace-usage", "--id", "1234"))
+  expect_equal(u, tibble::tibble(workspace = "acme",
+                                 storage_usage = 10905638736,
+                                 storage_quota = 53687091200))
+})
+
+test_that("a workspace this account cannot see is refused by name", {
+  local_mocked_bindings(
+    mm_py_json = function(args, what) live_workspaces
+  )
+  expect_error(mm_workspace_usage("elsewhere"),
+               "not visible to this account: elsewhere")
+})
+
+test_that("a usage record without storage is an error, not a zero", {
+  local_mocked_bindings(
+    mm_py_json = function(args, what) {
+      if (identical(args[[1]], "workspaces")) live_workspaces else
+        list(editors = list(quota = 5))
+    }
+  )
+  expect_error(mm_workspace_usage("acme"), "carries no storage")
+})

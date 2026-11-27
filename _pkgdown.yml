@@ -15,6 +15,7 @@ reference:
   - mm_files
   - mm_file_get
   - mm_collaborators
+  - mm_workspace_usage
 - title: History
   desc: What changed, in which version, and by which client.
   contents:
@@ -30,6 +31,7 @@ reference:
   - mm_push
   - mm_sync
   - mm_status
+  - mm_local_version
   - mm_conflicts
   - mm_project_name
 - title: Manage

@@ -14,7 +14,13 @@ mm_changeset(project, version)
 \value{
 Tibble with columns \code{project}, \code{version}, \code{change} (one of
 \code{"added"}, \code{"removed"}, \code{"updated"}), \code{path}, \code{size}, \code{checksum},
-\code{mtime} (POSIXct, UTC).
+\code{mtime} (POSIXct, UTC), \code{diff} (\code{TRUE} for an update pushed as a geodiff
+rather than as the whole file) and \code{geodiff} (a list column: for a diff,
+a tibble of \code{table}, \code{insert}, \code{update} and \code{delete} row counts; \code{NULL}
+otherwise). The version itself is described by three attributes:
+\code{user_agent} (the client that pushed it: the mobile app, the QGIS plugin
+or a script), \code{author} and \code{created} (POSIXct, UTC); each is \code{NA} when the
+server gave none.
 }
 \description{
 Returns a tibble of files added, removed, or updated at a specific
@@ -23,6 +29,7 @@ bundled helper script.
 }
 \examples{
 \dontrun{
-mm_changeset("acme/river_survey", "v86")
+cs <- mm_changeset("acme/river_survey", "v86")
+attr(cs, "user_agent")
 }
 }

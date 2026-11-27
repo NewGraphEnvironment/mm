@@ -4,7 +4,7 @@
 \alias{mm_changes_to_tibble}
 \title{Flatten a mergin changes dict into a long tibble}
 \usage{
-mm_changes_to_tibble(changes, project, version)
+mm_changes_to_tibble(changes, project, version, changesets = NULL)
 }
 \arguments{
 \item{changes}{List with \code{added}, \code{removed}, \code{updated} keys, each a list
@@ -13,10 +13,14 @@ of file dicts.}
 \item{project}{Character scalar.}
 
 \item{version}{Character scalar.}
+
+\item{changesets}{List keyed by path, each holding the geodiff \code{summary} of
+a file updated as a diff, as the version record carries it. \code{NULL} when
+there are none.}
 }
 \value{
 Tibble with columns project, version, change, path, size,
-checksum, mtime.
+checksum, mtime, diff, geodiff.
 }
 \description{
 Flatten a mergin changes dict into a long tibble
