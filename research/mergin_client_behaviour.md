@@ -1,6 +1,6 @@
 # What the mergin client does, measured, for mm's push, sync and fetch
 
-**Verified:** 2026-11-19 against mergin-client 0.14.2 (read from source) and the `acme` workspace · **Produced by:** source reads of `cli.py`, `client.py`, `client_push.py`, `client_pull.py`, `merginproject.py`, `editor.py`; live probes against a working workspace.
+**Verified:** 2026-11-19 (file history 2026-11-27) against mergin-client 0.14.2 (read from source) and the `acme` workspace · **Produced by:** source reads of `cli.py`, `client.py`, `client_push.py`, `client_pull.py`, `merginproject.py`, `editor.py`; live probes against a working workspace.
 
 This is the behaviour `mm_push()`, `mm_sync()`, `mm_push_verify()`, `mm_sync_diagnose()` and `mm_file_get()` are built on. Re-verify it when the client is upgraded: every rule below is a fact about someone else's release.
 
@@ -31,7 +31,7 @@ When a rebase cannot write its conflicted copy (a GeoPackage held open), the pul
 
 ## A GeoPackage version pushed as a diff is rebuilt on fetch
 
-`/v1/project/raw` with `diff: false` rebuilds such a version from the base file and the diffs, so its bytes never match the checksum the pushing client computed. Measured over the workspace on 2026-11-16: 274 of 575 form GeoPackage fetches failed the checksum, every one a diff version, with correct content. `project_file_history_info(project, path)` returns `history` keyed by version, each with `change` and a `diff` object. The version record's `changesets[[path]]$summary` is a list of `{table, insert, update, delete}`. At a version where the file did not change, the record says nothing about it, so the last change must come from the history. Live, 2026-11-19: one project's `tracking_layer.gpkg` v33 (last changed v31, a diff) and another's `form_samples.gpkg` v140 (last changed v122) pass on `integrity_check` plus row counts.
+`/v1/project/raw` with `diff: false` rebuilds such a version from the base file and the diffs, so its bytes never match the checksum the pushing client computed. Measured over the workspace on 2026-11-16: 274 of 575 form GeoPackage fetches failed the checksum, every one a diff version, with correct content. `project_file_history_info(project, path)` returns `history` keyed by version, each with `change` and a `diff` object. The version record's `changesets[[path]]$summary` is a list of `{table, insert, update, delete}`. At a version where the file did not change, the record says nothing about it, so the last change must come from the history. The history covers a path only from its latest add or removal (2026-11-27, live): a path removed at v110 had a history of that removal alone, and one added again at v161 had nothing before it, so 2 of 3 sampled rebuilt fetches found no change at the version asked. So the version's own record is read first, and the history only when that version did not change the file; after that, 12 of 12 sampled rebuilt fetches passed. A version the history does not reach and which did not change the file is still refused. Live, 2026-11-19: one project's `tracking_layer.gpkg` v33 (last changed v31, a diff) and another's `form_samples.gpkg` v140 (last changed v122) pass on `integrity_check` plus row counts.
 
 ## Who pushed a version
 
