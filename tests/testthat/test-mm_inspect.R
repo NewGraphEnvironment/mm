@@ -337,9 +337,9 @@ test_that("a path that is not in the project fails before downloading", {
 # ---- the seam ----------------------------------------------------------------
 
 test_that("exit 0 with unusable output is an error, not an empty result", {
-  # The mergin CLI exits 0 in some failure modes, and this subsystem does
-  # not trust an exit code anywhere. A helper that returns nothing parseable
-  # must not read as "the workspace is empty".
+  # The mergin CLI exits 0 in some failure modes, so the helper's exit code
+  # alone is not trusted. A helper that returns nothing parseable must not
+  # read as "the workspace is empty".
   local_mocked_bindings(
     mm_check_auth = function() invisible(TRUE),
     mm_py_bin = function() "/bin/echo",

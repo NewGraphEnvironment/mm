@@ -1471,11 +1471,12 @@ mm_chk_version <- function(version, allow_null = FALSE,
 #' @return Tibble with columns `project`, `version`, `change` (one of
 #'   `"added"`, `"removed"`, `"updated"`), `path`, `size`, `checksum`,
 #'   `mtime` (POSIXct, UTC), `diff` (`TRUE` for an update pushed as a geodiff
-#'   rather than as the whole file) and `geodiff` (a list column: for a diff,
-#'   a tibble of `table`, `insert`, `update` and `delete` row counts; `NULL`
-#'   otherwise). The version itself is described by three attributes:
-#'   `user_agent` (the client that pushed it: the mobile app, the QGIS plugin
-#'   or a script), `author` and `created` (POSIXct, UTC); each is `NA` when the
+#'   rather than as the whole file) and `geodiff` (a list column: for a diff
+#'   whose changeset carries a summary, a tibble of `table`, `insert`,
+#'   `update` and `delete` row counts; `NULL` otherwise). The version itself is
+#'   described by three attributes: `user_agent` (the client that pushed it,
+#'   which tells, for example, the mobile app from the QGIS plugin or a
+#'   script), `author` and `created` (POSIXct, UTC); each is `NA` when the
 #'   server gave none.
 #'
 #' @examples
@@ -1541,8 +1542,8 @@ mm_changes_to_tibble <- function(changes, project, version,
       "Ignoring unknown change types in {project} {version}: {unknown}"
     )
   }
-  # A size, checksum or mtime the server left out (or sent empty) is NA, never
-  # an error.
+  # A size, checksum or mtime the server left out, or sent as JSON null, is NA
+  # rather than an error.
   fld <- function(files, key, na) {
     vapply(files, function(f) {
       v <- f[[key]]
@@ -2135,8 +2136,8 @@ mm_py_run <- function(args, what = NULL, error = TRUE) {
 
 #' Run a `mergin_history.py` subcommand and parse its JSON
 #'
-#' The exit code alone is not trusted anywhere in this subsystem, so a run that
-#' exits 0 with unparseable output is an error rather than an empty result.
+#' The helper's exit code alone is not trusted, so a run that exits 0 with
+#' unparseable output is an error rather than an empty result.
 #'
 #' @param args Character vector of arguments after the script path.
 #' @param what Character. What was being fetched, for messages.
@@ -2609,9 +2610,9 @@ mm_file_get <- function(project, file, path_out, version = NULL,
     got <- digest::digest(file = path_out, algo = "sha1")
     if (!identical(got, expected)) {
       rebuilt <- if (grepl("\\.(gpkg|sqlite)$", file, ignore.case = TRUE)) {
-        # The check makes more server calls (one or three reads and a download);
-        # one failing must refuse the file like any other failed check, never
-        # leave it in place.
+        # The check makes more server calls (up to three reads, then one
+        # download when they pass); one failing must refuse the file like any
+        # other failed check, never leave it in place.
         tryCatch(
           mm_rebuilt_check(project, file, resolved, path_out),
           error = function(e) {

@@ -15,7 +15,7 @@ mm_py_json(args, what)
 The parsed JSON, with \code{simplifyDataFrame = FALSE}.
 }
 \description{
-The exit code alone is not trusted anywhere in this subsystem, so a run that
-exits 0 with unparseable output is an error rather than an empty result.
+The helper's exit code alone is not trusted, so a run that exits 0 with
+unparseable output is an error rather than an empty result.
 }
 \keyword{internal}

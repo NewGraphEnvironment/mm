@@ -144,8 +144,8 @@ test_that("a check that cannot run refuses the file rather than keeping it", {
 })
 
 test_that("a version that changed the file needs no history", {
-  # The server's history covers the path only from its latest add or removal
-  # (v40 here), so it cannot reach v31. The record of v31 itself says the change was a diff.
+  # The server's history covers a path only from its latest add or removal,
+  # so it can start after the version asked about: here it lists only v40. The record of v31 itself says the change was a diff.
   calls <- local_fake_rebuilt(history = "v40")
   out <- fs::path(withr::local_tempdir(), "got.gpkg")
   expect_message(mm_file_get("ns/p", "form.gpkg", out, version = "v31"),
