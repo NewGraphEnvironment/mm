@@ -14,7 +14,8 @@ make_db <- function(path, n) {
 # v40; HEAD is v33, where it did not change. `version_rows` is how many rows
 # each fetched version holds; `history_diff` whether v31's change was a diff.
 # `history` is the versions the server's file history lists: the real one
-# starts at the path's latest add, so it can lack the version asked about.
+# covers a path only from its latest add or removal, so it can lack the
+# version asked about.
 local_fake_rebuilt <- function(version_rows = c(v31 = 5, v30 = 4),
                                history_diff = TRUE, file = "form.gpkg",
                                summary = list(list(table = "tracking_layer",
@@ -143,8 +144,8 @@ test_that("a check that cannot run refuses the file rather than keeping it", {
 })
 
 test_that("a version that changed the file needs no history", {
-  # The server's history starts at the path's latest add (v40 here), so it
-  # cannot reach v31. The record of v31 itself says the change was a diff.
+  # The server's history covers the path only from its latest add or removal
+  # (v40 here), so it cannot reach v31. The record of v31 itself says the change was a diff.
   calls <- local_fake_rebuilt(history = "v40")
   out <- fs::path(withr::local_tempdir(), "got.gpkg")
   expect_message(mm_file_get("ns/p", "form.gpkg", out, version = "v31"),

@@ -16,8 +16,7 @@ One-row tibble: \code{workspace}, \code{storage_usage} and \code{storage_quota}
 }
 \description{
 Reads the workspace's usage record from the server, so a caller can check
-that a large push fits before making it. A quota of \code{0} is the server
-refusing storage, not an unknown.
+that a large push fits before making it.
 }
 \examples{
 \dontrun{

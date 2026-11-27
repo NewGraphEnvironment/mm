@@ -29,10 +29,11 @@ diff's inserts minus its deletes.
 So that is the test here. The record of \code{version} itself is read first:
 when the file changed there, it says whether as a diff. Only when it did not
 is the file's history asked for the last change at or before \code{version}. The
-history cannot be read first, because the server's history of a path starts
-at its latest add: for a file removed and added again, an earlier version is
-absent from it (measured 2026-11-27: two of three sampled rebuilt fetches
-were refused for that reason). A change that was not a diff was uploaded
+history cannot be read first, because the server's history of a path covers
+it only from its latest add or removal (measured 2026-11-27: a path removed
+at v110 had a history of that removal alone, and one added again at v161 had
+nothing before v161, so two of three sampled rebuilt fetches were refused).
+A change that was not a diff was uploaded
 whole and must match by checksum, so it is refused. The rows are counted
 against the version just before the change.
 

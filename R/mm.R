@@ -1541,7 +1541,8 @@ mm_changes_to_tibble <- function(changes, project, version,
       "Ignoring unknown change types in {project} {version}: {unknown}"
     )
   }
-  # A field the server left out (or sent empty) is NA, never an error.
+  # A size, checksum or mtime the server left out (or sent empty) is NA, never
+  # an error.
   fld <- function(files, key, na) {
     vapply(files, function(f) {
       v <- f[[key]]
@@ -2228,8 +2229,7 @@ mm_workspace_default <- function() {
 #' Storage a Mergin Workspace Uses Against Its Quota
 #'
 #' Reads the workspace's usage record from the server, so a caller can check
-#' that a large push fits before making it. A quota of `0` is the server
-#' refusing storage, not an unknown.
+#' that a large push fits before making it.
 #'
 #' @param workspace Character. Workspace name. `NULL` (default) resolves the
 #'   one this account owns - see [mm_workspaces()].
@@ -2658,10 +2658,11 @@ mm_file_get <- function(project, file, path_out, version = NULL,
 #' So that is the test here. The record of `version` itself is read first:
 #' when the file changed there, it says whether as a diff. Only when it did not
 #' is the file's history asked for the last change at or before `version`. The
-#' history cannot be read first, because the server's history of a path starts
-#' at its latest add: for a file removed and added again, an earlier version is
-#' absent from it (measured 2026-11-27: two of three sampled rebuilt fetches
-#' were refused for that reason). A change that was not a diff was uploaded
+#' history cannot be read first, because the server's history of a path covers
+#' it only from its latest add or removal (measured 2026-11-27: a path removed
+#' at v110 had a history of that removal alone, and one added again at v161 had
+#' nothing before v161, so two of three sampled rebuilt fetches were refused).
+#' A change that was not a diff was uploaded
 #' whole and must match by checksum, so it is refused. The rows are counted
 #' against the version just before the change.
 #'
