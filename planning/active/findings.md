@@ -12,10 +12,10 @@ The pkgdown site at https://www.newgraphenvironment.com/mm/ is public (200, no p
 
 ## Proposed solution
 
-The publication flip for a repo written as public from its first commit:
+The publication flip for a repo marked pre-public from its first commit:
 
 1. `/claude-md-init --public-clean`, so `CLAUDE.md` and `.claude/visibility` read public.
-2. Read every issue and PR body, and their earlier revisions, for private references. Rewrite any that leaked, and delete the earlier revisions in the web UI.
+2. Read every issue and PR body, and their earlier revisions, for private references. Rewrite any that leaked, and delete a leaked revision in the web UI.
 3. Confirm there is no `comms/` directory.
 4. Switch the repo to public, then confirm the GitHub link resolves logged out.
 
@@ -28,7 +28,7 @@ The publication flip for a repo written as public from its first commit:
 ## Plan
 
 1. On the branch: `--public-clean`, CLAUDE.md's opening reworded to public, one comment in `dev/dev.R` reworded, and the scans re-run.
-2. This body rewritten; its earlier revision deleted.
+2. This body rewritten; its first revision deleted in the web UI, or kept on the owner's word.
 3. PR, merge, then the flip and the logged-out checks.
 
 ## Errors Encountered

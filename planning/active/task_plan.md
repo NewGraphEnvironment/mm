@@ -40,26 +40,28 @@ itself for after the merge.
   - #3, #5: the R&D tracking cross-reference, the public-repo rule's one allowed private
     pointer. Keep it.
   - **#6's first body carried private references.** It had no edits and no comments.
-- The v0.1.0 release notes and the remote branches (`main`, `gh-pages`) are clean.
+- The v0.1.0 release notes and the tips of `main` and `gh-pages` are clean.
 - **Found by the Plan review (`review-plan.md`), checked read-only:** no Actions secrets or
   variables, no deploy keys, webhooks, rulesets or forks, no workflow artifacts or release
   assets; workflows use `pull_request`, not `pull_request_target`; no git notes; the wiki is
-  enabled and empty; `gh-pages`' 6 commits and the `refs/pull/*/head` refs (both ancestors of
-  `main`) are clean. A credential-shaped grep of all 18 commits finds only test placeholders
+  enabled and empty; all 6 `gh-pages` commits and the tip trees of the `refs/pull/*/head` refs (both
+  ancestors of `main`, so their history carries the residue above) are clean. A credential-shaped grep of all 18 commits finds only test placeholders
   and env-var reads. Issue event payloads carry the current body, not the original.
 - **Actions run logs become public too.** All 20 runs were read (19 logs, 172,619 lines; one
   cancelled run has no log): no private reference.
 
 ## Decided at the gate
 
-- #6 is **edited in place, then the owner deletes the one earlier revision** in the web UI
-  (owner, 2026-11-28). The number and the branch stay.
+- #6 is **edited in place, then the owner deletes its first revision** (2026-11-28T20:55:37Z,
+  the only one of its earlier revisions with private references) in the web UI (owner,
+  2026-11-28). The number and the branch stay.
 - The **flip happens after the PR merges**, on the owner's go (owner, 2026-11-28). Between the
   merge and the flip `main`'s marker reads `public` while GitHub reads private, which is
   harmless: every writer treats `pre-public` and `public` alike.
 - **The history is published as it is**, residue included (owner, 2026-11-28, offered a fresh
-  repo or a rewrite: "i dont care about any of that. lets releasee as is"). Read as covering
-  #6's earlier revision too, so its deletion is no longer a precondition of the flip.
+  repo or a rewrite: "i dont care about any of that. lets releasee as is"). That answer was
+  about the git history; #6's first revision holds another kind of reference, so it is asked
+  separately (Owed).
 - Mechanism (decided after the Plan review): the PR body says `Relates to #6`, not a closing
   keyword, because merging is not the flip; #6 is marked done by hand once the logged-out
   checks pass. The empty wiki is switched off in the same sitting as the flip, since a public
@@ -91,8 +93,8 @@ itself for after the merge.
       Mergin Maps" with no repo, path or person named. The private follow-up (sending the note)
       goes only in the report to the owner, never into mm text
 - [x] Correct #6's Decisions: the marker lands at the merge and the flip after it
-- [x] Ask the owner to delete #6's earlier revision (2026-11-28T20:55:37Z): asked; the owner's
-      answer to the history question waives it (Decided at the gate)
+- [x] Ask the owner to delete #6's first revision (2026-11-28T20:55:37Z) in the web UI: asked in
+      the session's reports; not yet done, so it is owed before the flip
 
 ## Phase 3: Validation and PR
 
@@ -104,6 +106,9 @@ itself for after the merge.
 
 ## Owed at the end (reported, done after merge)
 
+- [ ] Before the flip: #6's first revision deleted by the owner in the web UI, or the owner's word
+      that it may stay. Proof of a deletion: that GraphQL `userContentEdits` node has `deletedAt`
+      set and `diff` null
 - [ ] On the owner's go after the merge: `gh repo edit NewGraphEnvironment/mm --visibility public
       --accept-visibility-change-consequences`, and `--enable-wiki=false`
 - [ ] Logged-out checks, retried once against a cached 404: `curl` without a token returns 200
