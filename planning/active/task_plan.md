@@ -18,8 +18,8 @@ proves that with scans, fixes what they found, and leaves the flip itself for af
   CLAUDE.md-sync commit trailers (standard, immutable, accepted) and in `dev/dev.R:2` (fixed
   below).
 - **CLAUDE.md**: all 8 historical versions scan CLEAN below the marker. The generated text
-  there names a few private repos by bare name, never by URL or `name#N`, as every public
-  repo of the org's synced CLAUDE.md does. The above-marker scan
+  there names a few private repos by bare name, never by URL or `name#N`; the public `drift`
+  repo's synced CLAUDE.md carries the same text. The above-marker scan
   reports only `NewGraphEnvironment/mm`, which is flagged because mm is still private and clears
   at the flip. Lines 13-15 say "pre-public … private on GitHub for now", which needs rewording.
 - **No `comms/`** directory. Pages serves from `gh-pages` (the built site, not the repo).
