@@ -20,8 +20,8 @@ itself for after the merge.
   every `gh-pages` commit (checked per term). The older commits are reachable from `main`, tag
   v0.1.0 and `refs/pull/3/head` and `refs/pull/5/head`, which GitHub does not let a user
   delete. The scan below searched for repo names, hosts, paths and personal names, so it could
-  not see a handle, a project name or an id. **Open decision, the owner's:** how the history is
-  published.
+  not see a handle, a project name or an id. **Decided by the owner, 2026-11-28: published as
+  it is** (below).
 - **Tree, every commit's blobs, commit messages**: the private-reference scan (root..HEAD)
   finds 0 added and 0 standing. A grep of all 18 commits, outside CLAUDE.md, for the org's 79
   private repo names, host names, paths and personal names finds only the conventions repo's name: in the
@@ -57,6 +57,9 @@ itself for after the merge.
 - The **flip happens after the PR merges**, on the owner's go (owner, 2026-11-28). Between the
   merge and the flip `main`'s marker reads `public` while GitHub reads private, which is
   harmless: every writer treats `pre-public` and `public` alike.
+- **The history is published as it is**, residue included (owner, 2026-11-28, offered a fresh
+  repo or a rewrite: "i dont care about any of that. lets releasee as is"). Read as covering
+  #6's earlier revision too, so its deletion is no longer a precondition of the flip.
 - Mechanism (decided after the Plan review): the PR body says `Relates to #6`, not a closing
   keyword, because merging is not the flip; #6 is marked done by hand once the logged-out
   checks pass. The empty wiki is switched off in the same sitting as the flip, since a public
@@ -88,10 +91,8 @@ itself for after the merge.
       Mergin Maps" with no repo, path or person named. The private follow-up (sending the note)
       goes only in the report to the owner, never into mm text
 - [x] Correct #6's Decisions: the marker lands at the merge and the flip after it
-- [ ] Ask the owner to delete #6's earlier revision (2026-11-28T20:55:37Z) in the web UI,
-      before the PR if possible: if it cannot be deleted, the fallback (delete the issue and
-      refile it) changes the number. Proof: in GraphQL `userContentEdits`, that node has
-      `deletedAt` set and `diff` null (a deleted revision keeps its node, so `totalCount` stays 2)
+- [x] Ask the owner to delete #6's earlier revision (2026-11-28T20:55:37Z): asked; the owner's
+      answer to the history question waives it (Decided at the gate)
 
 ## Phase 3: Validation and PR
 
@@ -103,8 +104,6 @@ itself for after the merge.
 
 ## Owed at the end (reported, done after merge)
 
-- [ ] #6's earlier revision deleted (owner, web UI), checked through GraphQL in the same sitting
-      as the flip
 - [ ] On the owner's go after the merge: `gh repo edit NewGraphEnvironment/mm --visibility public
       --accept-visibility-change-consequences`, and `--enable-wiki=false`
 - [ ] Logged-out checks, retried once against a cached 404: `curl` without a token returns 200
@@ -127,9 +126,3 @@ itself for after the merge.
 How each change is proved: the Phase 1 scans re-run on the branch tip; #6's body and revisions
 are re-read through GraphQL; the flip is proved by unauthenticated HTTP status codes, not by
 `gh repo view`'s reading.
-
-## Open decisions
-
-- How mm's history is published, given the residue in its first commits (above): a fresh repo
-  from one commit of the cleaned tip, a rewrite in place with GitHub Support purging the PR
-  refs, or the flip as it is with the residue accepted. The flip waits on this.
