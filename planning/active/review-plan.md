@@ -26,7 +26,8 @@ webhooks, rulesets, forks (none); `main` unprotected; one collaborator; 0 workfl
 ## Ordering
 
 1. Confirm the revision deletion before the PR, since the fallback (refile) changes the number.
-   Verdict: **folded** into Phase 2's box.
+   Verdict: **superseded**: the deletion is owed before the flip, after the merge, and the owner
+   may instead say the revision stays, so no refile and no number change is in play.
 2. A closing keyword closes #6 at the merge, before the flip. Verdict: **folded**: the PR says
    `Relates to #6`; #6 is marked done by hand after the checks.
 3. "The marker and the flip land together" is inaccurate. Verdict: **folded** into the plan and

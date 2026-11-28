@@ -22,7 +22,7 @@ The publication flip for a repo marked pre-public from its first commit:
 ## Decisions
 
 - Checked 2026-11-28: the current tree, the commit messages, the CLAUDE.md versions, the Actions logs and the other issue and PR bodies and revisions are public-safe. This issue's first body was not. It is rewritten here.
-- The git history is not. The first commit's tests, docs and comments carried real-world account handles, workspace ids, project names and layer names, which two later commits replaced with neutral fixtures. The tip is clean; the older commits stay reachable from `main`, the release tag and the PR refs. The owner decided on 2026-11-28 to publish the history as it is.
+- The git history is not. Commit 95591c2, the second, put real-world account handles, workspace ids, project names and layer names into tests, docs and comments, which two later commits replaced with neutral fixtures. The tip is clean; the older commits stay reachable from `main`, the release tag and the PR refs. The owner decided on 2026-11-28 to publish the history as it is.
 - The visibility switches after the PR that sets the marker to `public` merges.
 
 ## Plan

@@ -13,10 +13,10 @@ itself for after the merge.
 - **Procedure** (the org's publication-flip procedure): a pre-public repo is not a comms peer
   and has no `comms/`, so its flip is the GitHub setting plus `/claude-md-init --public-clean`.
   Before the flip, every issue, PR, comment and revision is read against the public-repo rule.
-- **History residue (found by code-check round 2, `review-round2.md`).** The first commit's
-  tests, roxygen and comments carried real-world Mergin account handles with workspace ids,
-  project names (one with a client agency's abbreviation), field-form layer names and a
-  comment on one machine's tools. Two later commits replaced them; the tip is clean, and so is
+- **History residue (found by code-check round 2, `review-round2.md`).** Commit 95591c2 (the
+  second, which added the Mergin client code) put real-world Mergin account handles with
+  workspace ids, project names (one with a client agency's abbreviation), field-form layer names
+  and a comment on one machine's tools into tests, roxygen and comments. Two later commits replaced them; the tip is clean, and so is
   every `gh-pages` commit (checked per term). The older commits are reachable from `main`, tag
   v0.1.0 and `refs/pull/3/head` and `refs/pull/5/head`, which GitHub does not let a user
   delete. The scan below searched for repo names, hosts, paths and personal names, so it could
@@ -24,9 +24,8 @@ itself for after the merge.
   it is** (below).
 - **Tree, every commit's blobs, commit messages**: the private-reference scan (root..HEAD)
   finds 0 added and 0 standing. A grep of all 18 commits, outside CLAUDE.md, for the org's 79
-  private repo names, host names, paths and personal names finds only the conventions repo's name: in the
-  CLAUDE.md-sync commit trailers (standard, immutable, accepted) and in `dev/dev.R:2` (fixed
-  below).
+  private repo names, host names, paths and personal names finds only the conventions repo's name: in one
+  commit message, 7dc41ca's (the CLAUDE.md sync), and in `dev/dev.R:2` (fixed below).
 - **CLAUDE.md**: all 8 historical versions scan CLEAN below the marker. The generated text
   there names a few private repos by bare name, never by URL or `name#N`; the public `drift`
   repo's synced CLAUDE.md carries the same text. The above-marker scan
@@ -67,9 +66,8 @@ itself for after the merge.
   checks pass. The empty wiki is switched off in the same sitting as the flip, since a public
   repo's wiki is editable by any GitHub user unless restricted.
 - Mechanism (decided in the plan): `dev/dev.R:2` is reworded to describe the scaffold checklist
-  in words, without pointing at a private repo. The commit-message trailers that name the
-  conventions repo stay: commit messages are history, and every public NGE repo carries the
-  same trailer.
+  in words, without pointing at a private repo. The one commit message that names the
+  conventions repo (7dc41ca) stays: commit messages are history.
 
 ## Phase 1: Repo text public-safe
 
