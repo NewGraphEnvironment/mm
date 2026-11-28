@@ -97,9 +97,9 @@ itself for after the merge.
 ## Phase 3: Validation and PR
 
 - [x] `/code-check branch`
-- [ ] Read the PR body and the archived planning files against the public-repo rule before
+- [x] Read the PR body and the archived planning files against the public-repo rule before
       pushing (the scans ran before they were written)
-- [ ] `/planning-archive`, then `/gh-pr-push` (`Relates to #6`; no `Bump:` since nothing
+- [x] `/planning-archive`, then `/gh-pr-push` (`Relates to #6`; no `Bump:` since nothing
       user-facing changes)
 
 ## Owed at the end (reported, done after merge)
@@ -123,8 +123,8 @@ itself for after the merge.
 
 - [ ] Tests pass (no R code changes; CI's R-CMD-check and pkgdown are green on the PR)
 - [x] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 How each change is proved: the Phase 1 scans re-run on the branch tip; #6's body and revisions
 are re-read through GraphQL; the flip is proved by unauthenticated HTTP status codes, not by
