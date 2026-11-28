@@ -21,8 +21,9 @@ The publication flip for a repo written as public from its first commit:
 
 ## Decisions
 
-- Checked 2026-11-28: the tree, every file in the history, the commit messages, the CLAUDE.md versions and the other issue and PR bodies and revisions are public-safe. This issue's first body was not. It is rewritten here, and its earlier revision is deleted before the flip.
-- The visibility switches after the PR that sets the marker to `public` merges, so the marker and the flip land together.
+- Checked 2026-11-28: the current tree, the commit messages, the CLAUDE.md versions, the Actions logs and the other issue and PR bodies and revisions are public-safe. This issue's first body was not. It is rewritten here, and its earlier revision is deleted before the flip.
+- The git history is not. The first commit's tests, docs and comments carried real-world account handles, workspace ids, project names and layer names, which two later commits replaced with neutral fixtures. The tip is clean; the older commits stay reachable from `main`, the release tag and the PR refs. How the history is published is the owner's decision, pending.
+- The visibility switches after the PR that sets the marker to `public` merges.
 
 ## Plan
 

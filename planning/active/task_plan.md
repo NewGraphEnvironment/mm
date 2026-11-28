@@ -4,14 +4,24 @@ The pkgdown site at https://www.newgraphenvironment.com/mm/ is public (200, no p
 checked 2026-11-27), but this repo is still private. The release note to Mergin Maps links both.
 
 Branch `6-make-the-repo-public-to-match-its-pkgdow` off origin/main (7dc41ca). The repo was
-written as `pre-public` from its first commit, so it is mostly public-safe already. This work
-proves that with scans, fixes what they found, and leaves the flip itself for after the merge.
+written as `pre-public` from its first commit, and its current tree is public-safe; its history
+is not (below). This work proves the tree with scans, fixes what they found, and leaves the flip
+itself for after the merge.
 
 ## What exploration found (2026-11-28)
 
 - **Procedure** (the org's publication-flip procedure): a pre-public repo is not a comms peer
   and has no `comms/`, so its flip is the GitHub setting plus `/claude-md-init --public-clean`.
   Before the flip, every issue, PR, comment and revision is read against the public-repo rule.
+- **History residue (found by code-check round 2, `review-round2.md`).** The first commit's
+  tests, roxygen and comments carried real-world Mergin account handles with workspace ids,
+  project names (one with a client agency's abbreviation), field-form layer names and a
+  comment on one machine's tools. Two later commits replaced them; the tip is clean, and so is
+  every `gh-pages` commit (checked per term). The older commits are reachable from `main`, tag
+  v0.1.0 and `refs/pull/3/head` and `refs/pull/5/head`, which GitHub does not let a user
+  delete. The scan below searched for repo names, hosts, paths and personal names, so it could
+  not see a handle, a project name or an id. **Open decision, the owner's:** how the history is
+  published.
 - **Tree, every commit's blobs, commit messages**: the private-reference scan (root..HEAD)
   finds 0 added and 0 standing. A grep of all 18 commits, outside CLAUDE.md, for the org's 79
   private repo names, host names, paths and personal names finds only the conventions repo's name: in the
@@ -29,17 +39,28 @@ proves that with scans, fixes what they found, and leaves the flip itself for af
   - #1, #2, #4 and their revisions, and #4's rename (old title is fine): clean.
   - #3, #5: the R&D tracking cross-reference, the public-repo rule's one allowed private
     pointer. Keep it.
-  - **#6 leaked**: it named a private repo and a draft's path in it, a person at Mergin Maps
-    (in that filename), the owner by name, and the conventions repo. It had no edits and no
-    comments.
+  - **#6's first body carried private references.** It had no edits and no comments.
 - The v0.1.0 release notes and the remote branches (`main`, `gh-pages`) are clean.
+- **Found by the Plan review (`review-plan.md`), checked read-only:** no Actions secrets or
+  variables, no deploy keys, webhooks, rulesets or forks, no workflow artifacts or release
+  assets; workflows use `pull_request`, not `pull_request_target`; no git notes; the wiki is
+  enabled and empty; `gh-pages`' 6 commits and the `refs/pull/*/head` refs (both ancestors of
+  `main`) are clean. A credential-shaped grep of all 18 commits finds only test placeholders
+  and env-var reads. Issue event payloads carry the current body, not the original.
+- **Actions run logs become public too.** All 20 runs were read (19 logs, 172,619 lines; one
+  cancelled run has no log): no private reference.
 
 ## Decided at the gate
 
 - #6 is **edited in place, then the owner deletes the one earlier revision** in the web UI
-  (owner, 2026-11-28). The number, branch and closing reference stay.
-- The **flip happens after the PR merges**, on the owner's go (owner, 2026-11-28). The marker and
-  the flip land together.
+  (owner, 2026-11-28). The number and the branch stay.
+- The **flip happens after the PR merges**, on the owner's go (owner, 2026-11-28). Between the
+  merge and the flip `main`'s marker reads `public` while GitHub reads private, which is
+  harmless: every writer treats `pre-public` and `public` alike.
+- Mechanism (decided after the Plan review): the PR body says `Relates to #6`, not a closing
+  keyword, because merging is not the flip; #6 is marked done by hand once the logged-out
+  checks pass. The empty wiki is switched off in the same sitting as the flip, since a public
+  repo's wiki is editable by any GitHub user unless restricted.
 - Mechanism (decided in the plan): `dev/dev.R:2` is reworded to describe the scaffold checklist
   in words, without pointing at a private repo. The commit-message trailers that name the
   conventions repo stay: commit messages are history, and every public NGE repo carries the
@@ -51,7 +72,9 @@ proves that with scans, fixes what they found, and leaves the flip itself for af
       published conventions tree lacks; filed upstream in the conventions repo, worked around by reading
       the template from the same pinned commit): `.claude/visibility` becomes `public`, the
       text below the marker is rebuilt from public-safe conventions, and the scan runs before
-      the commit
+      the commit. It also commits `.claude/settings.json` (`attribution.sessionUrl: false`), and
+      ends by printing push and flip commands, which are not acted on: the push goes through
+      `/gh-pr-push` and the flip waits for the owner
 - [x] Reword CLAUDE.md's opening (lines 13-15) from "pre-public … private for now" to public,
       keeping the rule that code, tests, commits, issues and PRs name no client, project, host or
       private repository
@@ -64,23 +87,34 @@ proves that with scans, fixes what they found, and leaves the flip itself for af
 - [x] Rewrite #6's body in public terms: the problem, the flip steps, and "the release note to
       Mergin Maps" with no repo, path or person named. The private follow-up (sending the note)
       goes only in the report to the owner, never into mm text
-- [ ] Ask the owner to delete #6's earlier revision (2026-11-28T20:55:37Z) in the web UI.
-      Confirm with GraphQL `userContentEdits` that no revision still carries the leaked text
-      (an owed item if it has not happened by the PR)
+- [x] Correct #6's Decisions: the marker lands at the merge and the flip after it
+- [ ] Ask the owner to delete #6's earlier revision (2026-11-28T20:55:37Z) in the web UI,
+      before the PR if possible: if it cannot be deleted, the fallback (delete the issue and
+      refile it) changes the number. Proof: in GraphQL `userContentEdits`, that node has
+      `deletedAt` set and `diff` null (a deleted revision keeps its node, so `totalCount` stays 2)
 
 ## Phase 3: Validation and PR
 
 - [ ] `/code-check branch`
-- [ ] `/planning-archive`, then `/gh-pr-push` (`Fixes #6`; no `Bump:` since nothing user-facing
-      changes)
+- [ ] Read the PR body and the archived planning files against the public-repo rule before
+      pushing (the scans ran before they were written)
+- [ ] `/planning-archive`, then `/gh-pr-push` (`Relates to #6`; no `Bump:` since nothing
+      user-facing changes)
 
 ## Owed at the end (reported, done after merge)
 
-- [ ] #6's earlier revision deleted (owner, web UI) and checked through GraphQL, before the flip
+- [ ] #6's earlier revision deleted (owner, web UI), checked through GraphQL in the same sitting
+      as the flip
 - [ ] On the owner's go after the merge: `gh repo edit NewGraphEnvironment/mm --visibility public
-      --accept-visibility-change-consequences`
-- [ ] Logged-out checks: `curl` without a token returns 200 for `https://github.com/NewGraphEnvironment/mm`
-      and `https://api.github.com/repos/NewGraphEnvironment/mm`; the site still returns 200
+      --accept-visibility-change-consequences`, and `--enable-wiki=false`
+- [ ] Logged-out checks, retried once against a cached 404: `curl` without a token returns 200
+      for the repo page, `api.github.com/repos/...`, `raw.githubusercontent.com/.../main/DESCRIPTION`,
+      and `codeload.github.com` tarballs of `main` and `refs/tags/v0.1.0`; the site still 200
+- [ ] A stranger's install: `pak::pak("NewGraphEnvironment/mm")` into a temporary library where
+      `gh::gh_token()` returns `""` (HOME and git config pointed away from the credential helper)
+- [ ] Re-run the above-marker CLAUDE.md scan: the self-reference hit clears
+- [ ] Read the secret-scanning alerts GitHub turns on for a public repo
+- [ ] Mark #6 done by hand once the checks pass
 - [ ] Tell the owner the Mergin Maps note can go out (in chat only)
 
 ## Validation
@@ -93,3 +127,9 @@ proves that with scans, fixes what they found, and leaves the flip itself for af
 How each change is proved: the Phase 1 scans re-run on the branch tip; #6's body and revisions
 are re-read through GraphQL; the flip is proved by unauthenticated HTTP status codes, not by
 `gh repo view`'s reading.
+
+## Open decisions
+
+- How mm's history is published, given the residue in its first commits (above): a fresh repo
+  from one commit of the cleaned tip, a rewrite in place with GitHub Support purging the PR
+  refs, or the flip as it is with the residue accepted. The flip waits on this.
