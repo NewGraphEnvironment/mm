@@ -96,7 +96,7 @@ itself for after the merge.
 
 ## Phase 3: Validation and PR
 
-- [ ] `/code-check branch`
+- [x] `/code-check branch`
 - [ ] Read the PR body and the archived planning files against the public-repo rule before
       pushing (the scans ran before they were written)
 - [ ] `/planning-archive`, then `/gh-pr-push` (`Relates to #6`; no `Bump:` since nothing
@@ -122,7 +122,7 @@ itself for after the merge.
 ## Validation
 
 - [ ] Tests pass (no R code changes; CI's R-CMD-check and pkgdown are green on the PR)
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
+- [x] `/code-check` clean (once over the branch with `/code-check branch`)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
