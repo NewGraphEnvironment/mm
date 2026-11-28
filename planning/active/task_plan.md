@@ -13,11 +13,13 @@ proves that with scans, fixes what they found, and leaves the flip itself for af
   and has no `comms/`, so its flip is the GitHub setting plus `/claude-md-init --public-clean`.
   Before the flip, every issue, PR, comment and revision is read against the public-repo rule.
 - **Tree, every commit's blobs, commit messages**: the private-reference scan (root..HEAD)
-  finds 0 added and 0 standing. A grep of all 18 commits for the org's 79 private repo names,
-  host names, paths and personal names finds only the conventions repo's name: in the
+  finds 0 added and 0 standing. A grep of all 18 commits, outside CLAUDE.md, for the org's 79
+  private repo names, host names, paths and personal names finds only the conventions repo's name: in the
   CLAUDE.md-sync commit trailers (standard, immutable, accepted) and in `dev/dev.R:2` (fixed
   below).
-- **CLAUDE.md**: all 8 historical versions scan CLEAN below the marker. The above-marker scan
+- **CLAUDE.md**: all 8 historical versions scan CLEAN below the marker. The generated text
+  there names a few private repos by bare name, never by URL or `name#N`, as every public
+  repo of the org's synced CLAUDE.md does. The above-marker scan
   reports only `NewGraphEnvironment/mm`, which is flagged because mm is still private and clears
   at the flip. Lines 13-15 say "pre-public … private on GitHub for now", which needs rewording.
 - **No `comms/`** directory. Pages serves from `gh-pages` (the built site, not the repo).
@@ -46,7 +48,7 @@ proves that with scans, fixes what they found, and leaves the flip itself for af
 ## Phase 1: Repo text public-safe
 
 - [x] `/claude-md-init --public-clean` on this branch (its settings step read a template the
-      published soul tree lacks; filed upstream in the conventions repo, worked around by reading
+      published conventions tree lacks; filed upstream in the conventions repo, worked around by reading
       the template from the same pinned commit): `.claude/visibility` becomes `public`, the
       text below the marker is rebuilt from public-safe conventions, and the scan runs before
       the commit
