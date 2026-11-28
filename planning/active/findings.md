@@ -34,3 +34,4 @@ The publication flip for a repo written as public from its first commit:
 
 | Error | Resolution |
 |-------|------------|
+| `--public-clean` step 3b: `FileNotFoundError` on `<published tree>/templates/claude-settings-public.json` (the published tree extracts only `conventions/` and `skills/_shared/`) | Filed in the conventions repo; read the template from the same pinned commit with `git show <sha>:templates/...` and passed that path. Same content: `{"attribution": {"sessionUrl": false}}` |

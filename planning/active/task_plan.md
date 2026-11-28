@@ -45,14 +45,16 @@ proves that with scans, fixes what they found, and leaves the flip itself for af
 
 ## Phase 1: Repo text public-safe
 
-- [ ] `/claude-md-init --public-clean` on this branch: `.claude/visibility` becomes `public`, the
+- [x] `/claude-md-init --public-clean` on this branch (its settings step read a template the
+      published soul tree lacks; filed upstream in the conventions repo, worked around by reading
+      the template from the same pinned commit): `.claude/visibility` becomes `public`, the
       text below the marker is rebuilt from public-safe conventions, and the scan runs before
       the commit
-- [ ] Reword CLAUDE.md's opening (lines 13-15) from "pre-public … private for now" to public,
+- [x] Reword CLAUDE.md's opening (lines 13-15) from "pre-public … private for now" to public,
       keeping the rule that code, tests, commits, issues and PRs name no client, project, host or
       private repository
-- [ ] Reword `dev/dev.R:2` to name the scaffold checklist in words, without the private repo
-- [ ] Confirm there is no `comms/`; the rendered-file scan of CLAUDE.md CLEAN; the above-marker
+- [x] Reword `dev/dev.R:2` to name the scaffold checklist in words, without the private repo
+- [x] Confirm there is no `comms/`; the rendered-file scan of CLAUDE.md CLEAN; the above-marker
       scan shows only the self-reference to mm; the private-reference scan 0 added, 0 standing
 
 ## Phase 2: Issue and PR text

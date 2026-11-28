@@ -10,9 +10,8 @@ its Python library. Knows Mergin and nothing about any project's contents.
 **Package Version:** see `DESCRIPTION`
 **License:** MIT
 
-**This repo is pre-public** (`.claude/visibility`): private on GitHub for now and written as
-public everywhere. Code, tests, commits, issues, PRs and this file name no client, project,
-host or private repository.
+**This repo is public** (`.claude/visibility`). Code, tests, commits, issues, PRs and this
+file name no client, project, host or private repository.
 
 ## The client's rules (read before changing `R/mm.R`)
 
