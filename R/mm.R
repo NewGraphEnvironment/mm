@@ -2124,9 +2124,19 @@ mm_access_to_tibble <- function(access, project) {
 #' Grant another Mergin user access to a project. Wraps `mergin share-add`
 #' from the mergin-client CLI (see `mm_bin()`).
 #'
+#' `share-add` prints a failed login and exits 0, so the grant is read back
+#' with [mm_collaborators()]: `user` must be listed with the role asked or a
+#' higher one (reader < editor < writer < owner), compared without regard to
+#' case. A higher role already held stands, since `share-add` only adds, and
+#' raises a `warning()`. Anything else is an error carrying the CLI output,
+#' including a grant that cannot be read back.
+#'
 #' @param name Character. Full Mergin project name as `namespace/project`.
-#' @param user Character. Mergin username to grant access to.
-#' @param permissions Character. One of `"reader"`, `"writer"`, or `"owner"`.
+#' @param user Character. Mergin username to grant access to (not an email:
+#'   the project's access lists hold usernames).
+#' @param permissions Character. One of `"reader"`, `"editor"`, `"writer"` or
+#'   `"owner"`. `"editor"` needs a server at 2024.4.0 or later; an older one
+#'   refuses it.
 #'
 #' @return Invisible character - the username that was granted access.
 #'
@@ -2136,7 +2146,8 @@ mm_access_to_tibble <- function(access, project) {
 #' }
 #' @export
 mm_share <- function(name, user,
-                             permissions = c("reader", "writer", "owner")) {
+                             permissions = c("reader", "editor", "writer",
+                                             "owner")) {
   permissions <- match.arg(permissions)
   chk::chk_string(name)
   chk::chk_string(user)
@@ -2149,10 +2160,34 @@ mm_share <- function(name, user,
   mergin_bin <- mm_bin()
 
   cli::cli_alert_info("Sharing {name} with {user} ({permissions})")
-  mm_run(
+  # share-add catches nothing: a refused role or a missing project is a
+  # traceback and exit 1, which raises here. A failed login exits 0.
+  result <- mm_run(
     mergin_bin, c("share-add", name, user, "--permissions", permissions),
     what = "mm_share(): mergin share-add", merge = TRUE
   )
+
+  roles <- c("reader", "editor", "writer", "owner")
+  collab <- tryCatch(mm_collaborators(name), error = function(e) e)
+  if (inherits(collab, "error")) {
+    stop("mm_share(): mergin share-add ran but the grant to ", user,
+         " could not be verified: ", conditionMessage(collab),
+         mm_cli_tail(result), call. = FALSE)
+  }
+  held <- collab$permissions[tolower(collab$user) == tolower(user)]
+  rank <- if (length(held)) max(match(held, roles)) else 0L
+  if (rank < match(permissions, roles)) {
+    stop("mm_share(): ", user, " is not listed on ", name, " as ",
+         permissions, " or above after mergin share-add",
+         if (rank > 0L) paste0(" (holds ", roles[[rank]], ")"), ". `user` ",
+         "must be a Mergin username, not an email.", mm_cli_tail(result),
+         call. = FALSE)
+  }
+  if (rank > match(permissions, roles)) {
+    warning("mm_share(): ", user, " already holds ", roles[[rank]], " on ",
+            name, "; share-add only adds, so that role stands.",
+            call. = FALSE)
+  }
 
   cli::cli_alert_success("Shared {name} with {user} ({permissions})")
   invisible(user)

@@ -94,10 +94,10 @@ Decided in the plan as mechanism; plan approved by the owner 2026-11-29.
       `mm_collaborators()` (G3)
 
 ## Phase 5: `mm_share()` verified, and `editor`
-- [ ] Tests first (`test-mm_share.R`): ok, already-higher (warns), login exit 0 (errors), traceback
+- [x] Tests first (`test-mm_share.R`): ok, already-higher (warns), login exit 0 (errors), traceback
       exit 1 (errors), silent (errors), `editor` accepted, a check that cannot be read says the
       share is unverified (G6), username compared case-insensitively (A2)
-- [ ] Implement; roxygen documents `editor` (servers 2024.4.0+) and the check
+- [x] Implement; roxygen documents `editor` (servers 2024.4.0+) and the check
 
 ## Phase 5b: Live probe of remove and the listing, before Phase 6 (review O1)
 - [ ] With the existing CLI and helper: `mergin create` a scratch project `mm_probe_<yyyymmddHHMM>`,
