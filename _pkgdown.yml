@@ -40,7 +40,5 @@ reference:
   - mm_share
   - mm_remove
 
-articles:
-- title: Articles
-  contents:
-  - mm
+redirects:
+- ["articles/mm.html", "articles/getting-started.html"]
