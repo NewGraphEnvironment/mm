@@ -55,16 +55,16 @@ Decided in the plan as mechanism; plan approved by the owner 2026-11-29.
   success, `mm_share()` gains a role, `mm_collaborators()` drops duplicate rows.
 
 ## Phase 1: The fake Mergin covers the five commands
-- [ ] `helper-mergin_fake.R`: read `.mergin/mergin.json` only for project-dir commands (today it is
+- [x] `helper-mergin_fake.R`: read `.mergin/mergin.json` only for project-dir commands (today it is
       read unconditionally, so `remove`/`share-add` from a non-project cwd would crash the fake)
-- [ ] Fake CLI `pull` modes: `ok`, `uptodate`, `error`, `login`, `invalid`, `unfinished`, `silent`
+- [x] Fake CLI `pull` modes: `ok`, `uptodate`, `error`, `login`, `invalid`, `unfinished`, `silent`
       (prints `Done`, moves nothing), `crash` (exit 139)
-- [ ] Fake CLI `status` modes: `ok` (headings), `error`, `login`, `invalid`, `unhandled`
-- [ ] Fake CLI `remove` modes: `ok` (drops from state `projects`), `error`, `login`, `silent`
-- [ ] Fake CLI `share-add` modes: `ok` (writes state `access`), `login`, `traceback` (exit 1), `silent`
-- [ ] Fake helper `collaborators` (from state `access`, `editors` key optional) and `projects-list`
+- [x] Fake CLI `status` modes: `ok` (headings), `error`, `login`, `invalid`, `unhandled`
+- [x] Fake CLI `remove` modes: `ok` (drops from state `projects`), `error`, `login`, `silent`
+- [x] Fake CLI `share-add` modes: `ok` (writes state `access`), `login`, `traceback` (exit 1), `silent`
+- [x] Fake helper `collaborators` (from state `access`, `editors` key optional) and `projects-list`
       (from state `projects`); `helper_down` covers both
-- [ ] Existing push/sync tests still pass unchanged
+- [x] Existing push/sync tests still pass unchanged
 
 ## Phase 2: `mm_pull()` judged by version, log and unfinished state
 - [ ] Tests first (`tests/testthat/test-mm_pull.R`): ok and up-to-date pass; each exit-0 failure
