@@ -224,6 +224,18 @@ mm_status <- function(path) {
 #' `mergin pull` from the mergin-client CLI. Always run before
 #' [mm_push()] to avoid conflicts.
 #'
+#' The CLI exits 0 when a pull fails, so the outcome is checked rather than
+#' read from the exit code. The server's version is read before the call (a
+#' server that cannot be asked stops the pull before it starts), and after it:
+#' * the local version is at least that server version;
+#' * the CLI printed no failure line, and the client logged none for this call;
+#' * the client did not leave the project in its unfinished pull state (a
+#'   GeoPackage held open while a pull had to write a conflicted copy). That
+#'   pull still prints `Done` and moves the local version.
+#'
+#' Any failure, including a non-zero exit, is an error carrying the CLI output
+#' and the client log lines this call wrote.
+#'
 #' @param path Character. Path to the local Mergin project directory.
 #'
 #' @return Invisible character vector - the captured pull output.
@@ -247,19 +259,69 @@ mm_pull <- function(path) {
   mm_check_auth()
   mergin_bin <- mm_bin()
 
+  project <- mm_project_name(path)
+  pre_num <- mm_version_num(mm_local_version(path))
+  server <- tryCatch(
+    mm_server_state(project, since = max(pre_num, 1L, na.rm = TRUE)),
+    error = function(e) e
+  )
+  if (inherits(server, "error") || is.na(server$num)) {
+    stop("mm_pull(): the server's version of ", project, " could not be ",
+         "read, so nothing was pulled.",
+         if (inherits(server, "error")) paste0("\n", conditionMessage(server)),
+         call. = FALSE)
+  }
+  log_path <- fs::path(path, ".mergin", "client-log.txt")
+  n_log_pre <- mm_log_length(log_path)
+
   cli::cli_alert_info("Pulling Mergin changes: {path}")
-  result <- withr::with_dir(path, {
-    system2(mergin_bin, args = "pull", stdout = TRUE, stderr = TRUE)
-  })
-  exit_code <- attr(result, "status")
-  if (!is.null(exit_code) && exit_code != 0) {
-    cli::cli_alert_danger("mergin pull failed (exit code {exit_code})")
-    cli::cli_text(paste(result, collapse = "\n"))
-    stop("mm_pull() failed. See output above.", call. = FALSE)
+  result <- mm_run(mergin_bin, "pull", dir = path, merge = TRUE,
+                   what = "mm_pull(): mergin pull", error = FALSE)
+  status <- attr(result, "status")
+  log_new <- mm_log_slice(log_path, n_log_pre)
+  shown <- mm_cli_tail(result, log_new)
+
+  if (status != 0L ||
+        any(grepl(.mm_failure_re, c(result, log_new), ignore.case = TRUE))) {
+    stop("mm_pull(): mergin pull did not complete",
+         if (status != 0L) paste0(" (exit ", status, ")"), ".", shown,
+         call. = FALSE)
+  }
+  if (fs::dir_exists(fs::path(path, ".mergin", "unfinished_pull")) ||
+        any(grepl("project left in the unfinished pull state", log_new,
+                  fixed = TRUE))) {
+    stop("mm_pull(): the client left the project in its unfinished pull ",
+         "state: the pull could not write a conflicted copy, usually because ",
+         "a GeoPackage was open. Close QGIS (or whatever holds the project's ",
+         "files) and pull again; the client's next pull resolves it and keeps ",
+         "your local edits as a conflicted copy. Do not take a fresh copy: it ",
+         "would drop unpushed edits.", shown, call. = FALSE)
+  }
+  post_local <- mm_local_version(path)
+  post_num <- mm_version_num(post_local)
+  if (is.na(post_num) || post_num < server$num) {
+    stop("mm_pull(): the local copy is at ", post_local, " but the server was ",
+         "at ", server$version, " before the pull; the pull did not take ",
+         "effect.", shown, call. = FALSE)
   }
 
-  cli::cli_alert_success("Pulled changes for: {path}")
+  cli::cli_alert_success("Pulled: {path} (version {post_local})")
   invisible(result)
+}
+
+#' The tail of a CLI call's output and of the client log lines it wrote
+#'
+#' @param result Character. CLI output.
+#' @param log_new Character. Client-log lines this call wrote.
+#' @return Character scalar to append to an error message.
+#' @keywords internal
+#' @noRd
+mm_cli_tail <- function(result, log_new = character(0)) {
+  paste0("\nCLI output:\n", paste(utils::tail(result, 20), collapse = "\n"),
+         if (length(log_new)) {
+           paste0("\nClient log (this call):\n",
+                  paste(utils::tail(log_new, 20), collapse = "\n"))
+         })
 }
 
 #' Download a Mergin Project for the First Time
@@ -908,15 +970,15 @@ mm_sync_diagnose <- function(path, pre_version, pending_pre, lines) {
 #'
 #' Each is a string the client really writes: `Error: `, `Invalid project
 #' directory` and `Cancelling` are what `cli.py` prints before exiting 0, and
-#' `Unhandled exception` precedes a traceback; `push finish failed!` and
-#' `push aborted` are client-log lines; the HTTP forms are what a
+#' `Unhandled exception` precedes a traceback; `push finish failed!`,
+#' `push aborted` and `pull aborted` are client-log lines; the HTTP forms are what a
 #' `ClientError` renders as (`HTTP Error: 404`) and the older `HTTP code`
 #' wording. The literal `ClientError` appears only inside a traceback, which
 #' `Unhandled exception` already covers.
 #' @keywords internal
 #' @noRd
 .mm_failure_re <- paste(
-  c("push failed", "push finish failed", "push aborted",
+  c("push failed", "push finish failed", "push aborted", "pull aborted",
     "HTTP code [45][0-9]{2}", "HTTP Error:? [45][0-9]{2}",
     "^Error: ", "Unhandled exception", "Invalid project directory",
     "^Cancelling", "Unable to log in", "Missing authorization data"),

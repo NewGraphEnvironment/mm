@@ -67,9 +67,9 @@ Decided in the plan as mechanism; plan approved by the owner 2026-11-29.
 - [x] Existing push/sync tests still pass unchanged
 
 ## Phase 2: `mm_pull()` judged by version, log and unfinished state
-- [ ] Tests first (`tests/testthat/test-mm_pull.R`): ok and up-to-date pass; each exit-0 failure
+- [x] Tests first (`tests/testthat/test-mm_pull.R`): ok and up-to-date pass; each exit-0 failure
       string, `silent`, unfinished, crash and server-unreachable-before each error
-- [ ] Implement in `R/mm.R`; roxygen says what is checked and that a failure is an error
+- [x] Implement in `R/mm.R`; roxygen says what is checked and that a failure is an error
 
 ## Phase 3: `mm_status()` judged by its headings
 - [ ] Tests first (`test-mm_status.R`): ok returns the lines; each failure string errors with output
