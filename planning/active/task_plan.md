@@ -72,8 +72,8 @@ Decided in the plan as mechanism; plan approved by the owner 2026-11-29.
 - [x] Implement in `R/mm.R`; roxygen says what is checked and that a failure is an error
 
 ## Phase 3: `mm_status()` judged by its headings
-- [ ] Tests first (`test-mm_status.R`): ok returns the lines; each failure string errors with output
-- [ ] Implement; roxygen
+- [x] Tests first (`test-mm_status.R`): ok returns the lines; each failure string errors with output
+- [x] Implement; roxygen
 
 ## Phase 4: `mm_collaborators()` through the helper
 - [ ] `cmd_collaborators` in `inst/python/scripts/mergin_history.py` + argparse entry

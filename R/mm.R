@@ -177,6 +177,12 @@ mm_remove <- function(name, confirm = FALSE) {
 #' Wraps `mergin status` from the mergin-client CLI. Run before [mm_sync()]
 #' to preview what will be uploaded.
 #'
+#' The CLI exits 0 when it cannot compute a status (a failed login, an
+#' invalid project directory, a server error), printing the failure in place
+#' of the report. So the report must carry its `### Server changes:` and
+#' `### Local changes:` headings, with no failure line above them; anything
+#' else is an error carrying the CLI output.
+#'
 #' Note: a segfault on `mergin status` is a known issue after schema changes
 #' (e.g., adding columns to a gpkg). If status segfaults, just call
 #' [mm_pull()] then [mm_push()] directly.
@@ -204,18 +210,23 @@ mm_status <- function(path) {
   mergin_bin <- mm_bin()
 
   cli::cli_alert_info("Mergin status: {path}")
-  result <- withr::with_dir(path, {
-    system2(mergin_bin, args = "status", stdout = TRUE, stderr = TRUE)
-  })
-  exit_code <- attr(result, "status")
-  if (!is.null(exit_code) && exit_code != 0) {
-    cli::cli_alert_danger("mergin status failed (exit code {exit_code})")
-    cli::cli_text(paste(result, collapse = "\n"))
-    stop("mm_status() failed. See output above.", call. = FALSE)
+  result <- mm_run(mergin_bin, "status", dir = path, merge = TRUE,
+                   what = "mm_status(): mergin status", error = FALSE)
+  status <- attr(result, "status")
+  # A report the client computed always carries both headings. A failure line
+  # counts only above the first: below it the lines are file paths.
+  first <- which(grepl("^### Server changes:", result))[1]
+  headings <- !is.na(first) && any(grepl("^### Local changes:", result))
+  above <- if (headings) result[seq_len(first - 1L)] else result
+  if (status != 0L || !headings ||
+        any(grepl(.mm_failure_re, above, ignore.case = TRUE))) {
+    stop("mm_status(): mergin status did not report",
+         if (status != 0L) paste0(" (exit ", status, ")"), ".",
+         mm_cli_tail(result), call. = FALSE)
   }
 
   cat(result, sep = "\n")
-  invisible(result)
+  invisible(as.character(result))
 }
 
 #' Pull Server Changes for a Mergin Project
