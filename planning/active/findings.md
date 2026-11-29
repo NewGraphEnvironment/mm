@@ -1,0 +1,33 @@
+# Findings — Judge every mergin CLI call by its effect, not the exit code (#4)
+
+## Issue context
+
+**If we do it:** every call to the `mergin` CLI is judged by what it did, as a create, download, push or sync already is. **If we never do:** `mm_pull()`, `mm_remove()`, `mm_share()`, `mm_status()` and `mm_collaborators()` can report success, or an empty answer, for an operation that did not take place.
+
+## Problem
+
+mm calls the `mergin` CLI from nine places. Four judge the result by its effect on disk or on the server: `mm_create()`, `mm_download()`, `mm_push()` and `mm_sync()`. The other five treat a zero exit as success, through `attr(result, "status")` or `mm_run()`, which raises only on a non-zero exit:
+
+| function | CLI command | what a failed call returns |
+|---|---|---|
+| `mm_pull()` | `pull` | "Pulled changes" |
+| `mm_remove()` | `remove` | "Mergin project removed" |
+| `mm_share()` | `share-add` | "Shared ..." (in mergin-client 0.14.2, a failed login prints "Unable to log in" and `share_add` returns, exit 0) |
+| `mm_status()` | `status` | the CLI's error text as if it were status |
+| `mm_collaborators()` | `share` | an empty tibble, which reads as "no collaborators" |
+
+The CLI exits 0 on most failures it handles (`Error: `, `Invalid project directory`, `Cancelling...`, `Unable to log in`).
+
+## Proposed
+
+- `mm_pull()`: the local version in `.mergin/mergin.json` is at least the server's version read just before the call, and the client log carries no failure line from this call; the shape `mm_sync()` uses.
+- `mm_remove()`: the project is absent from `mm_list()` for its workspace afterwards.
+- `mm_share()`: the user appears in `mm_collaborators()` with the role asked for.
+- `mm_share()` also accepts `editor`. mergin-client 0.14.2's project roles are `reader`, `editor`, `writer` and `owner` (`ProjectRole`), and `add_user_permissions_to_project()` grants `editor` on servers at 2024.4.0 or later and refuses it on older ones; `mm_share()`'s `match.arg()` allows only the other three. `mm_collaborators()` already parses `editor`. The role check above is what catches a refused `editor` on an older server, which the CLI may report with exit 0.
+- `mm_status()` and `mm_collaborators()`: refuse output carrying a known failure line, or read through the Python helper and its JSON instead.
+- Tests against the fake Mergin for each exit-0 failure string.
+
+## Errors Encountered
+
+| Error | Resolution |
+|-------|------------|
