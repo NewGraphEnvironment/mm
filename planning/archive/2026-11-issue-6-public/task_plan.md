@@ -104,9 +104,9 @@ itself for after the merge.
 
 ## Owed at the end (reported, done after merge)
 
-- [ ] Before the flip: #6's first revision deleted by the owner in the web UI, or the owner's word
+- [x] Before the flip: #6's first revision deleted by the owner in the web UI, or the owner's word
       that it may stay. Proof of a deletion: that GraphQL `userContentEdits` node has `deletedAt`
-      set and `diff` null
+      set and `diff` null (done 2026-11-29: the owner deleted #6 itself; #8 replaces it)
 - [ ] On the owner's go after the merge: `gh repo edit NewGraphEnvironment/mm --visibility public
       --accept-visibility-change-consequences`, and `--enable-wiki=false`
 - [ ] Logged-out checks, retried once against a cached 404: `curl` without a token returns 200
@@ -116,7 +116,7 @@ itself for after the merge.
       `gh::gh_token()` returns `""` (HOME and git config pointed away from the credential helper)
 - [ ] Re-run the above-marker CLAUDE.md scan: the self-reference hit clears
 - [ ] Read the secret-scanning alerts GitHub turns on for a public repo
-- [ ] Mark #6 done by hand once the checks pass
+- [ ] Mark #8 done by hand once the checks pass
 - [ ] Tell the owner the Mergin Maps note can go out (in chat only)
 
 ## Validation
