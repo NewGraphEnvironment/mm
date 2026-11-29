@@ -324,6 +324,20 @@ def _project_files(client, project: str, version):
     return resolved, info["files"]
 
 
+def cmd_collaborators(args: argparse.Namespace) -> None:
+    """Emit a project's access lists as JSON, as the client returns them.
+
+    `project_user_permissions()` gives `owners`, `writers` and `readers`, and
+    `editors` on a server with that role (2024.4.0 or later). A role's list
+    also holds everyone above it; the R wrapper keeps each user's highest.
+    `mergin share` prints the same lists as text, but a failed login there
+    prints one line and exits 0, which read as "no collaborators". Here any
+    failure raises and exits non-zero.
+    """
+    client = build_client()
+    json.dump(client.project_user_permissions(args.project), sys.stdout)
+
+
 def cmd_project_files(args: argparse.Namespace) -> None:
     """Emit a project's file list, so a caller can decide what is worth fetching."""
     client = build_client()
@@ -487,6 +501,10 @@ def main() -> None:
     p_pl = sub.add_parser("projects-list", help="Projects in a workspace")
     p_pl.add_argument("--namespace", required=True)
     p_pl.set_defaults(func=cmd_projects_list)
+
+    p_co = sub.add_parser("collaborators", help="A project's access lists")
+    p_co.add_argument("--project", required=True)
+    p_co.set_defaults(func=cmd_collaborators)
 
     p_pf = sub.add_parser("project-files", help="Files in a project")
     p_pf.add_argument("--project", required=True)

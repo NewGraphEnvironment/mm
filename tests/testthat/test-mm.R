@@ -162,25 +162,6 @@ test_that("mm_collaborators rejects bad project name", {
                "namespace/project")
 })
 
-test_that("mm_parse_share parses tab-separated output", {
-  out <- c(
-    "acme_user2       \twriter              ",
-    "Guest Editor\teditor              ",
-    ""
-  )
-  result <- mm_parse_share(out, "ns/proj")
-  expect_equal(nrow(result), 2)
-  expect_equal(result$project, c("ns/proj", "ns/proj"))
-  expect_equal(result$user, c("acme_user2", "Guest Editor"))
-  expect_equal(result$permissions, c("writer", "editor"))
-})
-
-test_that("mm_parse_share handles empty output", {
-  result <- mm_parse_share(character(), "ns/proj")
-  expect_equal(nrow(result), 0)
-  expect_named(result, c("project", "user", "permissions"))
-})
-
 test_that("mm_history rejects bad project name", {
   expect_error(mm_history("missing_slash"), "namespace/project")
 })

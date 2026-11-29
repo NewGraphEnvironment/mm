@@ -1995,10 +1995,16 @@ mm_geodiff_to_tibble <- function(data, project, from_version,
 
 #' List Collaborators on Mergin Projects
 #'
-#' Build a tibble of user permissions across one or more Mergin projects.
-#' Wraps `mergin share PROJECT` from the mergin-client CLI. When `project`
-#' is `NULL`, `namespace` is used to discover all projects via
-#' `mergin list-projects` and permissions are fetched for each.
+#' Build a tibble of user permissions across one or more Mergin projects,
+#' read from the server through the bundled helper
+#' (`MerginClient.project_user_permissions()`). When `project` is `NULL`,
+#' every project [mm_list()] finds in `namespace` is read.
+#'
+#' Each user appears once per project, with the highest role held: `owner`,
+#' `writer`, `editor` (servers at 2024.4.0 or later) or `reader`. A project
+#' whose access cannot be read is an error, never an empty result: `mergin
+#' share` prints a failed login and exits 0, which used to read as "no
+#' collaborators".
 #'
 #' @param project Character vector of full project names as
 #'   `namespace/project`. If `NULL`, all projects under `namespace` are
@@ -2037,7 +2043,6 @@ mm_collaborators <- function(project = NULL, namespace = NULL) {
   }
 
   mm_check_auth()
-  mergin_bin <- mm_bin()
 
   # One lister, not a CLI one and an API one. This used to parse `mergin
   # list-projects` tabular output with a regex that discarded the size and
@@ -2053,38 +2058,42 @@ mm_collaborators <- function(project = NULL, namespace = NULL) {
 
   rows <- lapply(project, function(p) {
     cli::cli_alert_info("Fetching collaborators: {p}")
-    out <- mm_run(mergin_bin, c("share", p),
-                          what = paste0("mm_collaborators(): mergin share ", p))
-    mm_parse_share(out, p)
+    access <- mm_py_json(c("collaborators", "--project", p),
+                         paste("the collaborators of", p))
+    mm_access_to_tibble(access, p)
   })
 
   do.call(rbind, rows)
 }
 
-#' Parse mergin share output into a tibble
+#' One row per user, with the highest role a project's access lists give
 #'
-#' @param out Character vector from `mergin share PROJECT`.
+#' A role's list also holds everyone above it (an owner is in `writers` and
+#' `readers` too), so each user is kept at the first role, highest first, whose
+#' list holds them. `editors` is absent on a server without that role.
+#'
+#' @param access List from the helper's `collaborators`: `owners`, `writers`,
+#'   `readers` and optionally `editors`, each usernames.
 #' @param project Character scalar project name (for the project column).
 #' @return Tibble with columns `project`, `user`, `permissions`.
 #' @keywords internal
-mm_parse_share <- function(out, project) {
-  valid <- c("reader", "editor", "writer", "owner")
-  out <- out[nzchar(out)]
-  parts <- strsplit(out, "\t", fixed = TRUE)
-  parts <- Filter(function(x) length(x) >= 2, parts)
-  empty <- tibble::tibble(
-    project = character(), user = character(), permissions = character()
-  )
-  if (length(parts) == 0) return(empty)
-  users <- trimws(vapply(parts, `[[`, character(1), 1))
-  perms <- trimws(vapply(parts, `[[`, character(1), 2))
-  keep <- perms %in% valid
-  if (!any(keep)) return(empty)
-  tibble::tibble(
-    project = project,
-    user = users[keep],
-    permissions = perms[keep]
-  )
+mm_access_to_tibble <- function(access, project) {
+  lists <- c(owner = "owners", writer = "writers", editor = "editors",
+             reader = "readers")
+  if (!is.list(access) ||
+        !all(c("owners", "writers", "readers") %in% names(access))) {
+    stop("The access record for ", project, " carries no owners, writers ",
+         "and readers lists.", call. = FALSE)
+  }
+  user <- character(0)
+  role <- character(0)
+  for (r in names(lists)) {
+    held <- setdiff(unique(as.character(unlist(access[[lists[[r]]]]))), user)
+    user <- c(user, held)
+    role <- c(role, rep(r, length(held)))
+  }
+  tibble::tibble(project = rep(project, length(user)), user = user,
+                 permissions = role)
 }
 
 #' Share a Mergin Project with a Collaborator

@@ -264,13 +264,15 @@ local_fake_mergin <- function(n_pending = 0, server_versions = 1, ...,
   server <- lapply(seq_len(server_versions), function(i) {
     list(name = paste0("v", i), author = "me", paths = list(paste0("base", i)))
   })
-  state <- utils::modifyList(
-    list(user = "me", role = "writer", pending = as.list(pending),
-         server = server, push = "ok", sync = "ok", projects = list("ns/p"),
-         access = list(owners = list("me"), writers = list("me"),
-                       editors = list("me"), readers = list("me"))),
-    list(...)
-  )
+  state <- list(user = "me", role = "writer", pending = as.list(pending),
+                server = server, push = "ok", sync = "ok",
+                projects = list("ns/p"),
+                access = list(owners = list("me"), writers = list("me"),
+                              editors = list("me"), readers = list("me")))
+  # Replace top-level fields whole: modifyList() would merge a test's
+  # `access` into the default one instead of replacing it.
+  extra <- list(...)
+  state[names(extra)] <- extra
   state_file <- file.path(root, "state.json")
   jsonlite::write_json(state, state_file, auto_unbox = TRUE)
   jsonlite::write_json(

@@ -50,7 +50,8 @@ Decided in the plan as mechanism; plan approved by the owner 2026-11-29.
 - **`mm_remove()`**: afterwards `mm_list(<namespace>)` must not list the project. A listing that
   fails is an error that says the removal could not be verified.
 - `mm_pull()` and `mm_status()` move from bare `system2()` to `mm_run(dir = path, merge = TRUE,
-  error = FALSE)`, so every CLI call goes through the one runner and the fake.
+  error = FALSE)`, so they go through the one runner and the fake (`mm_download()` still calls
+  `system2()` itself).
 - Bump: **minor** (`Bump: minor` in the PR body): five functions now raise where they reported
   success, `mm_share()` gains a role, `mm_collaborators()` drops duplicate rows.
 
@@ -76,35 +77,54 @@ Decided in the plan as mechanism; plan approved by the owner 2026-11-29.
 - [x] Implement; roxygen
 
 ## Phase 4: `mm_collaborators()` through the helper
-- [ ] `cmd_collaborators` in `inst/python/scripts/mergin_history.py` + argparse entry
-- [ ] Python driver test with a fake client (pattern of `test-mm_pyfiles.R`): with and without
-      `editorsnames`, highest role per user
-- [ ] R: parse JSON to `project`, `user`, `permissions`, one row per user, highest role; remove
+- [x] `cmd_collaborators` in `inst/python/scripts/mergin_history.py` + argparse entry
+- [x] Python driver test with a fake client (pattern of `test-mm_pyfiles.R`): the access lists pass
+      through; the highest role is computed in R only (review G5)
+- [x] R: parse JSON to `project`, `user`, `permissions`, one row per user, highest role; remove
       `mm_parse_share()` and its two tests; fake-driven tests incl. helper failure is an error
-- [ ] `mm_collaborators(namespace =)` unchanged in shape
+- [x] `mm_collaborators(namespace =)` unchanged in shape
+
+## Phase 4b: Review corrections (review-plan.md)
+- [ ] `build_client()` passes `MERGIN_URL` to the client, as the CLI does (B1); driver test
+- [ ] `mm_pull()`: require `Done` or `Project is up to date` (G2, fake mode `token`); a moved
+      version needs `pull finished -- at version <post_local>` in the log, `pull cancelled` is a
+      failure (G1); refuse before pulling when the server is behind local (G8); return without
+      `mm_run()`'s attributes (G7)
+- [ ] Names must be `namespace/project` with one slash in `mm_remove()`, `mm_share()`,
+      `mm_collaborators()` (G3)
 
 ## Phase 5: `mm_share()` verified, and `editor`
 - [ ] Tests first (`test-mm_share.R`): ok, already-higher (warns), login exit 0 (errors), traceback
-      exit 1 (errors), silent (errors), `editor` accepted
+      exit 1 (errors), silent (errors), `editor` accepted, a check that cannot be read says the
+      share is unverified (G6), username compared case-insensitively (A2)
 - [ ] Implement; roxygen documents `editor` (servers 2024.4.0+) and the check
 
+## Phase 5b: Live probe of remove and the listing, before Phase 6 (review O1)
+- [ ] With the existing CLI and helper: `mergin create` a scratch project `mm_probe_<yyyymmddHHMM>`,
+      `mergin remove` it, then `projects-list`: is a project scheduled for deletion still listed?
+
 ## Phase 6: `mm_remove()` verified by the listing
-- [ ] Tests first (`test-mm_remove.R`): ok, each exit-0 failure, silent (still listed), listing fails
+- [ ] Tests first (`test-mm_remove.R`): ok, each exit-0 failure (incl. `unhandled`, `Missing
+      authorization data`), silent (still listed), a name never listed with `Error:` 404, listing
+      fails; success also needs `Remote project removed` and no failure line (G3)
 - [ ] Implement; roxygen
 
 ## Phase 7: Live probe against a scratch project in the owned workspace
-- [ ] `mm_create()` a scratch project `mm_probe_<yyyymmdd>`, `mm_download()` it, then live
+- [ ] `mm_create()` a scratch project `mm_probe_<yyyymmddHHMM>`, `mm_download()` it twice; push a
+      file from one copy and `mm_pull()` the other (a real pull); then live
       `mm_status()`, `mm_pull()` (up to date), `mm_collaborators()` (compare with `mergin share`),
       `mm_remove()`; confirm `mm_list()` stops listing a project scheduled for deletion. If the
       listing still shows it, judge removal by a field the listing carries for it and record that
 - [ ] No `mm_share()` live: it would grant a real person access
 
 ## Phase 8: Docs
-- [ ] `CLAUDE.md` client rules: drop "a pull, remove, status, share and collaborators read still
+- [ ] `CLAUDE.md` client rules (and the fake-Mergin bullet: every wrapper): drop "a pull, remove, status, share and collaborators read still
       trust the exit code"; the `system2()` bullet no longer names `mm_status()`/`mm_pull()`
-- [ ] `research/mergin_client_behaviour.md`: section on pull/status/remove/share/share-add exits,
+- [ ] `research/mergin_client_behaviour.md`: correct `Unhandled exception!` (exits 0, A3); section on pull/status/remove/share/share-add exits,
       the unfinished-pull `Done`, the old-server reader duplication; `**Verified:**` line updated
-- [ ] `NEWS.md` bullet under a development heading (no version change)
+- [ ] `NEWS.md` bullet under a development heading (no version change): eight CLI call sites,
+      the four functions that now need the helper's Python (A1), `MERGIN_URL` (B1)
+- [ ] `vignettes/getting-started.Rmd`: pull, status, remove, share checked; `editor`
 - [ ] `devtools::document()`, `lintr` per-file diff against `origin/main`, `pkgdown::check_pkgdown()`
 - [ ] Edit #4's body: `## Plan` / `## Decisions` from this plan, incl. the share-add exit-1 correction
 
