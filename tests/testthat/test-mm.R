@@ -721,3 +721,12 @@ test_that("mm_py_script points at the shipped script", {
   err <- expect_error(mm_py_script("no_such_script.py"))
   expect_false(grepl("uv sync", conditionMessage(err), fixed = TRUE))
 })
+
+test_that("remove, share and collaborators refuse a name with two slashes", {
+  # The CLI's remove prints "Incorrect namespace/project format" and exits 0.
+  withr::local_envvar(MERGIN_USERNAME = "u", MERGIN_PASSWORD = "p")
+  expect_error(mm_remove("a/b/c", confirm = TRUE), "namespace/project")
+  expect_error(mm_share("a/b/c", "user", "writer"), "namespace/project")
+  expect_error(mm_collaborators(project = "a/b/c"), "namespace/project")
+  expect_error(mm_remove("/b", confirm = TRUE), "namespace/project")
+})

@@ -106,6 +106,8 @@ fake_mergin_cli <- c(
   '  if (mode == "cancel") cat("Cancelling...\\n")',
   '  if (mode == "silent") cat("Done\\n")',
   '  if (mode == "crash") { save(); quit(status = 139) }',
+  '  if (mode == "token") cat("Detail: Auth token error: token expired\\n")',
+  '  if (mode == "nolog") { set_local(paste0("v", srv_num())); cat("Done\\n") }',
   '  if (mode == "unfinished") {',
   '    dir.create(file.path(".mergin", "unfinished_pull")); set_local(paste0("v", srv_num()))',
   '    say_log("--- failed to complete pull -- project left in the unfinished pull state"); cat("Done\\n")',

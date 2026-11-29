@@ -22,8 +22,10 @@ The CLI exits 0 when a pull fails, so the outcome is checked rather than
 read from the exit code. The server's version is read before the call (a
 server that cannot be asked stops the pull before it starts), and after it:
 \itemize{
+\item the CLI printed \code{Done} or \verb{Project is up to date}, and no failure line;
+\item the client logged no failure for this call, and logged the pull finished
+at the new local version when the version moved;
 \item the local version is at least that server version;
-\item the CLI printed no failure line, and the client logged none for this call;
 \item the client did not leave the project in its unfinished pull state (a
 GeoPackage held open while a pull had to write a conflicted copy). That
 pull still prints \code{Done} and moves the local version.

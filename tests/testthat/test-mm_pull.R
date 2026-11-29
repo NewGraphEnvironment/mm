@@ -47,3 +47,26 @@ test_that("a server that cannot be asked stops the pull before it runs", {
   # Mode "ok" would have moved the copy to v3: the CLI never ran.
   expect_equal(mm_local_version(f$path), "v1")
 })
+
+test_that("an up-to-date copy does not pass a call that never ran", {
+  # A bad MERGIN_AUTH: exit 0, no failure pattern, nothing moved.
+  f <- local_fake_mergin(server_versions = 2, pull = "token")
+  expect_error(mm_pull(f$path), "did not complete.*Auth token error")
+})
+
+test_that("a version moved with no finished pull logged is an error", {
+  f <- local_fake_mergin(server_versions = 3, local_version = 1, pull = "nolog")
+  expect_error(mm_pull(f$path), "logged no finished pull for it")
+})
+
+test_that("a server behind the local metadata stops the pull before it runs", {
+  f <- local_fake_mergin(server_versions = 1, local_version = 3)
+  expect_error(mm_pull(f$path), "no version of ns/p at or after the local v3")
+  expect_equal(mm_local_version(f$path), "v3")
+})
+
+test_that("the pull returns the CLI output without the runner's attributes", {
+  f <- local_fake_mergin(server_versions = 2, local_version = 1)
+  out <- mm_pull(f$path)
+  expect_null(attributes(out))
+})

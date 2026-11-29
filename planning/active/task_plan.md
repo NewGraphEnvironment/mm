@@ -85,12 +85,12 @@ Decided in the plan as mechanism; plan approved by the owner 2026-11-29.
 - [x] `mm_collaborators(namespace =)` unchanged in shape
 
 ## Phase 4b: Review corrections (review-plan.md)
-- [ ] `build_client()` passes `MERGIN_URL` to the client, as the CLI does (B1); driver test
-- [ ] `mm_pull()`: require `Done` or `Project is up to date` (G2, fake mode `token`); a moved
+- [x] `build_client()` passes `MERGIN_URL` to the client, as the CLI does (B1); driver test
+- [x] `mm_pull()`: require `Done` or `Project is up to date` (G2, fake mode `token`); a moved
       version needs `pull finished -- at version <post_local>` in the log, `pull cancelled` is a
       failure (G1); refuse before pulling when the server is behind local (G8); return without
       `mm_run()`'s attributes (G7)
-- [ ] Names must be `namespace/project` with one slash in `mm_remove()`, `mm_share()`,
+- [x] Names must be `namespace/project` with one slash in `mm_remove()`, `mm_share()`,
       `mm_collaborators()` (G3)
 
 ## Phase 5: `mm_share()` verified, and `editor`

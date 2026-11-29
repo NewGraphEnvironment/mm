@@ -20,10 +20,13 @@ def build_client() -> MerginClient:
     user = os.environ.get("MERGIN_USERNAME")
     password = os.environ.get("MERGIN_PASSWORD")
     token = os.environ.get("MERGIN_AUTH")
+    # The CLI takes its server from MERGIN_URL. Read the same one, or a check
+    # made here asks a different server from the one the CLI acted on.
+    url = os.environ.get("MERGIN_URL") or None
     if user and password:
-        return MerginClient(login=user, password=password)
+        return MerginClient(url=url, login=user, password=password)
     if token:
-        return MerginClient(auth_token=token)
+        return MerginClient(url=url, auth_token=token)
     raise SystemExit(
         "No Mergin auth. Set MERGIN_USERNAME+MERGIN_PASSWORD or MERGIN_AUTH."
     )

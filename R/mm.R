@@ -148,7 +148,7 @@ mm_create_check <- function(path, output, name) {
 mm_remove <- function(name, confirm = FALSE) {
   chk::chk_string(name)
   chk::chk_flag(confirm)
-  if (!grepl("/", name, fixed = TRUE)) {
+  if (!grepl("^[^/]+/[^/]+$", name)) {
     stop("name must be in the form 'namespace/project', got: ", name,
          call. = FALSE)
   }
@@ -238,8 +238,10 @@ mm_status <- function(path) {
 #' The CLI exits 0 when a pull fails, so the outcome is checked rather than
 #' read from the exit code. The server's version is read before the call (a
 #' server that cannot be asked stops the pull before it starts), and after it:
+#' * the CLI printed `Done` or `Project is up to date`, and no failure line;
+#' * the client logged no failure for this call, and logged the pull finished
+#'   at the new local version when the version moved;
 #' * the local version is at least that server version;
-#' * the CLI printed no failure line, and the client logged none for this call;
 #' * the client did not leave the project in its unfinished pull state (a
 #'   GeoPackage held open while a pull had to write a conflicted copy). That
 #'   pull still prints `Done` and moves the local version.
@@ -276,11 +278,18 @@ mm_pull <- function(path) {
     mm_server_state(project, since = max(pre_num, 1L, na.rm = TRUE)),
     error = function(e) e
   )
-  if (inherits(server, "error") || is.na(server$num)) {
+  if (inherits(server, "error")) {
     stop("mm_pull(): the server's version of ", project, " could not be ",
-         "read, so nothing was pulled.",
-         if (inherits(server, "error")) paste0("\n", conditionMessage(server)),
+         "read, so nothing was pulled.\n", conditionMessage(server),
          call. = FALSE)
+  }
+  # Versions are listed from the local one on, so none means the server is
+  # behind the local metadata.
+  if (is.na(server$num)) {
+    stop("mm_pull(): the server lists no version of ", project, " at or ",
+         "after the local ", mm_local_version(path), ": the project was ",
+         "replaced on the server or the local .mergin/ is stale. Nothing was ",
+         "pulled.", call. = FALSE)
   }
   log_path <- fs::path(path, ".mergin", "client-log.txt")
   n_log_pre <- mm_log_length(log_path)
@@ -292,8 +301,12 @@ mm_pull <- function(path) {
   log_new <- mm_log_slice(log_path, n_log_pre)
   shown <- mm_cli_tail(result, log_new)
 
-  if (status != 0L ||
-        any(grepl(.mm_failure_re, c(result, log_new), ignore.case = TRUE))) {
+  # A bad MERGIN_AUTH prints "Detail: Auth token error" and exits 0, a line
+  # no failure pattern names; so the CLI's own success line is required.
+  done <- any(grepl("(^|\\s)Done$|^Project is up to date$", trimws(result)))
+  if (status != 0L || !done ||
+        any(grepl(paste0(.mm_failure_re, "|pull cancelled"), c(result, log_new),
+                  ignore.case = TRUE))) {
     stop("mm_pull(): mergin pull did not complete",
          if (status != 0L) paste0(" (exit ", status, ")"), ".", shown,
          call. = FALSE)
@@ -315,9 +328,19 @@ mm_pull <- function(path) {
          "at ", server$version, " before the pull; the pull did not take ",
          "effect.", shown, call. = FALSE)
   }
+  # The client writes mergin.json after applying a pull and logs "pull
+  # finished" last, so a moved version with no such line is unfinished.
+  if ((is.na(pre_num) || post_num > pre_num) &&
+        !post_local %in% mm_log_versions(log_new,
+                                         "pull finished -- at version (v\\d+)")) {
+    stop("mm_pull(): the local metadata moved to ", post_local, " but the ",
+         "client logged no finished pull for it, so .mergin/ may hold stale ",
+         "base files. Take a fresh copy with mm_download().", shown,
+         call. = FALSE)
+  }
 
   cli::cli_alert_success("Pulled: {path} (version {post_local})")
-  invisible(result)
+  invisible(as.character(result))
 }
 
 #' The tail of a CLI call's output and of the client log lines it wrote
@@ -2035,7 +2058,7 @@ mm_collaborators <- function(project = NULL, namespace = NULL) {
     chk::chk_string(namespace)
   } else {
     chk::chk_character(project)
-    bad <- !grepl("/", project, fixed = TRUE)
+    bad <- !grepl("^[^/]+/[^/]+$", project)
     if (any(bad)) {
       stop("project entries must be 'namespace/project', got: ",
            paste(project[bad], collapse = ", "), call. = FALSE)
@@ -2117,7 +2140,7 @@ mm_share <- function(name, user,
   permissions <- match.arg(permissions)
   chk::chk_string(name)
   chk::chk_string(user)
-  if (!grepl("/", name, fixed = TRUE)) {
+  if (!grepl("^[^/]+/[^/]+$", name)) {
     stop("name must be in the form 'namespace/project', got: ", name,
          call. = FALSE)
   }
