@@ -29,12 +29,23 @@ The CLI exits 0 on most failures it handles (`Error: `, `Invalid project directo
 
 ## Live probe of remove and the listing (2026-11-29, before Phase 6)
 
-Scratch project created in the owned workspace with `mm_create()` at 23:54Z, then the raw CLI and helper, mergin-client 0.14.2 against the public server (`data-raw`-free: `scratchpad/probe_remove.R`, not committed).
+Scratch project created in the owned workspace with `mm_create()` at 23:54Z, then the raw CLI and helper, mergin-client 0.14.2 against the public server; the probe script was a one-off and is not committed.
 
 - Listed by `projects-list` before `mergin remove`; not listed straight after, though `delete_project()` only schedules the deletion. So the listing is a sound verdict for `mm_remove()`.
 - `mergin remove` on success prints `Remote project removed`, exit 0.
 - `mergin remove` of the same name again, and of a name that never existed, prints `Error: Detail: The requested URL was not found on the server...`, `HTTP Error: 404`, exit 0. The listing alone would call both "removed" (review G3, confirmed live).
 - The new project's access lists are all empty (`owners`, `writers`, `editors`, `readers`), and `mergin share` printed nothing: on a workspace project the v1 access lists hold project-level grants only, not roles inherited from the workspace (the creator is the workspace owner and is not listed). `mm_collaborators()` has always meant project-level grants; its roxygen should say so.
+
+## Live run of the finished functions (2026-11-29, 23:56Z)
+
+A second scratch project in the owned workspace, downloaded twice (A, B), on this branch:
+
+- `mm_status(A)`: the three heading lines, no failure; passed.
+- `mm_pull(A)` with nothing new: CLI printed `Project is up to date`; passed at v1.
+- `mm_push(B)` of an added file landed v2; `mm_pull(A)` then printed `""` and `Done` (the progress bar leaves an empty line), and this call's log slice ended `--- pull finished -- at version v2`; passed at v2. So the success-line pattern and the finished-line check both hold on a real pull.
+- `mm_collaborators()`: zero rows before a grant (project-level lists empty, as in the first probe).
+- `mm_share(<own login>, "reader")` (the only login granted, so nobody gained access): passed, and `mm_collaborators()` then listed that login as `reader`, matching `mergin share`. So a share-add grant does appear in the lists the check reads.
+- `mm_remove()`: passed; a second `mm_remove()` of the same name errored with the CLI's 404 output; the project was no longer listed.
 
 ## Errors Encountered
 

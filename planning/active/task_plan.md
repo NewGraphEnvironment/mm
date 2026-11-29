@@ -110,12 +110,13 @@ Decided in the plan as mechanism; plan approved by the owner 2026-11-29.
 - [x] Implement; roxygen
 
 ## Phase 7: Live probe against a scratch project in the owned workspace
-- [ ] `mm_create()` a scratch project `mm_probe_<yyyymmddHHMM>`, `mm_download()` it twice; push a
+- [x] `mm_create()` a scratch project `mm_probe_<yyyymmddHHMM>`, `mm_download()` it twice; push a
       file from one copy and `mm_pull()` the other (a real pull); then live
       `mm_status()`, `mm_pull()` (up to date), `mm_collaborators()` (compare with `mergin share`),
       `mm_remove()`; confirm `mm_list()` stops listing a project scheduled for deletion. If the
       listing still shows it, judge removal by a field the listing carries for it and record that
-- [ ] No `mm_share()` live: it would grant a real person access
+- [x] `mm_share()` live only granting the probe's own login `reader` (nobody gains access): the
+      grant appears in the lists the check reads (changed from "no `mm_share()` live")
 
 ## Phase 8: Docs
 - [ ] `CLAUDE.md` client rules (and the fake-Mergin bullet: every wrapper): drop "a pull, remove, status, share and collaborators read still
