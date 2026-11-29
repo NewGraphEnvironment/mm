@@ -2,8 +2,8 @@ pandoc: 3.8.3
 pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
-  mm: mm.html
-last_built: 2026-11-27T21:13Z
+  getting-started: getting-started.html
+last_built: 2026-11-29T17:01Z
 urls:
   reference: https://www.newgraphenvironment.com/mm/reference
   article: https://www.newgraphenvironment.com/mm/articles

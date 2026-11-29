@@ -1,15 +1,15 @@
 # mm
 
-An R client for Mergin Maps: sync, history and file reads without
-cloning.
+Sync, version history and file reads for Mergin Maps projects, from R.
 
-mm creates, downloads, pulls, pushes and syncs [Mergin
-Maps](https://merginmaps.com) projects from R, reads a project’s version
-history and changesets, and fetches one file at a given version without
-cloning the project. The `mergin` command-line client exits 0 when
-several operations fail, so mm judges a create, download, push or sync
-by what it left on disk or on the server rather than by its exit code: a
-sync that did not land is an error, not a green line.
+mm moves data between R and [Mergin Maps](https://merginmaps.com), an
+app for collecting data in the field on phones and tablets. A script can
+sync a project, see which version changed what and whether it came from
+the mobile app, the QGIS plugin or another script, and read one file as
+it stood at a given version without downloading the whole project. The
+`mergin` command-line client exits 0 when several operations fail, so mm
+judges a create, download, push or sync by what it left on disk or on
+the server: a sync that did not land is an error, not a green line.
 
 ## Installation
 
@@ -56,7 +56,7 @@ version <- mm_sync("~/projects/demo")
 ## Learn more
 
 - [Getting
-  started](https://www.newgraphenvironment.com/mm/articles/mm.html):
+  started](https://www.newgraphenvironment.com/mm/articles/getting-started.html):
   setup, credentials, create, share, sync and remove.
 - [Reference](https://www.newgraphenvironment.com/mm/reference/index.html),
   grouped by task.
@@ -136,7 +136,7 @@ Share a project, or remove it from the server.
 
 # Articles
 
-### Articles
+### All vignettes
 
 - [Getting started with
-  mm](https://www.newgraphenvironment.com/mm/articles/mm.md):
+  mm](https://www.newgraphenvironment.com/mm/articles/getting-started.md):

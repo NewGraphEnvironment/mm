@@ -1,12 +1,13 @@
-# mm: An R Client for 'Mergin Maps'
+# mm: Sync, Version History and File Reads for 'Mergin Maps' Projects
 
-Reads and writes 'Mergin Maps' projects from R: create, download, pull,
-push and sync a project, inspect its version history and changesets,
-list projects, workspaces and files, and fetch one file at a given
-version without cloning the project. Wraps the 'mergin' command-line
-client and its 'Python' library, and checks the effect of a create,
-download, push or sync on disk or on the server rather than trusting an
-exit code. Under active development.
+Moves data between R and 'Mergin Maps', an app for collecting data in
+the field on phones and tablets: create, download, pull, push and sync a
+project, read its version history and each version's changeset,
+including which client pushed it, list workspaces, projects and files,
+and read one file at a given version without downloading the project.
+Wraps the 'mergin' command-line client and its 'Python' library, and
+judges a create, download, push or sync by its effect on disk or on the
+server rather than by the client's exit code. Under active development.
 
 ## See also
 

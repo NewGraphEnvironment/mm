@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>An R Client for Mergin Maps • mm</title>
+<title>Sync, Version History and File Reads for Mergin Maps Projects • mm</title>
 <!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="favicon-96x96.png">
 <link rel="icon" type="”image/svg+xml”" href="favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -15,9 +15,9 @@
 <link href="deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="An R Client for Mergin Maps">
-<meta name="description" content="Reads and writes Mergin Maps projects from R: create, download, pull, push and sync a project, inspect its version history and changesets, list projects, workspaces and files, and fetch one file at a given version without cloning the project. Wraps the mergin command-line client and its Python library, and checks the effect of a create, download, push or sync on disk or on the server rather than trusting an exit code. Under active development.">
-<meta property="og:description" content="Reads and writes Mergin Maps projects from R: create, download, pull, push and sync a project, inspect its version history and changesets, list projects, workspaces and files, and fetch one file at a given version without cloning the project. Wraps the mergin command-line client and its Python library, and checks the effect of a create, download, push or sync on disk or on the server rather than trusting an exit code. Under active development.">
+<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Sync, Version History and File Reads for Mergin Maps Projects">
+<meta name="description" content="Moves data between R and Mergin Maps, an app for collecting data in the field on phones and tablets: create, download, pull, push and sync a project, read its version history and each versions changeset, including which client pushed it, list workspaces, projects and files, and read one file at a given version without downloading the project. Wraps the mergin command-line client and its Python library, and judges a create, download, push or sync by its effect on disk or on the server rather than by the clients exit code. Under active development.">
+<meta property="og:description" content="Moves data between R and Mergin Maps, an app for collecting data in the field on phones and tablets: create, download, pull, push and sync a project, read its version history and each versions changeset, including which client pushed it, list workspaces, projects and files, and read one file at a given version without downloading the project. Wraps the mergin command-line client and its Python library, and judges a create, download, push or sync by its effect on disk or on the server rather than by the clients exit code. Under active development.">
 <meta property="og:image" content="https://www.newgraphenvironment.com/mm/logo.png">
 </head>
 <body>
@@ -37,9 +37,13 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
-<li class="nav-item"><a class="nav-link" href="articles/mm.html">Get started</a></li>
 <li class="nav-item"><a class="nav-link" href="reference/index.html">Reference</a></li>
-<li class="nav-item"><a class="nav-link" href="articles/index.html">Articles</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
+<li><a class="dropdown-item" href="articles/getting-started.html">Getting started with mm</a></li>
+  </ul>
+</li>
 <li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
       </ul>
 <ul class="navbar-nav">
@@ -61,8 +65,8 @@
 </div>
 <!-- badges: start -->
 
-<p>An R client for Mergin Maps: sync, history and file reads without cloning.</p>
-<p>mm creates, downloads, pulls, pushes and syncs <a href="https://merginmaps.com" class="external-link">Mergin Maps</a> projects from R, reads a project’s version history and changesets, and fetches one file at a given version without cloning the project. The <code>mergin</code> command-line client exits 0 when several operations fail, so mm judges a create, download, push or sync by what it left on disk or on the server rather than by its exit code: a sync that did not land is an error, not a green line.</p>
+<p>Sync, version history and file reads for Mergin Maps projects, from R.</p>
+<p>mm moves data between R and <a href="https://merginmaps.com" class="external-link">Mergin Maps</a>, an app for collecting data in the field on phones and tablets. A script can sync a project, see which version changed what and whether it came from the mobile app, the QGIS plugin or another script, and read one file as it stood at a given version without downloading the whole project. The <code>mergin</code> command-line client exits 0 when several operations fail, so mm judges a create, download, push or sync by what it left on disk or on the server: a sync that did not land is an error, not a green line.</p>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
@@ -89,7 +93,7 @@
 </h2>
 <ul>
 <li>
-<a href="https://www.newgraphenvironment.com/mm/articles/mm.html">Getting started</a>: setup, credentials, create, share, sync and remove.</li>
+<a href="https://www.newgraphenvironment.com/mm/articles/getting-started.html">Getting started</a>: setup, credentials, create, share, sync and remove.</li>
 <li>
 <a href="https://www.newgraphenvironment.com/mm/reference/index.html">Reference</a>, grouped by task.</li>
 </ul>

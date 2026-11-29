@@ -1,6 +1,6 @@
 # Articles
 
-### Articles
+### All vignettes
 
 - [Getting started with
-  mm](https://www.newgraphenvironment.com/mm/articles/mm.md):
+  mm](https://www.newgraphenvironment.com/mm/articles/getting-started.md):
