@@ -2,7 +2,7 @@
 
 mode: branch
 ended: enumeration
-rounds: 4
+rounds: 5
 inside-fix: yes
-reviewed: f0cb4fdc1dfd94b4bab161f015edaa7b5110c3a3
-set: the 106 factual claims in the planning files, the CLAUDE.md opening, dev/dev.R and issue 6's body
+reviewed: b4eb3dcc4dca870015fd71e07ee5488fad52685b
+set: the 106 factual claims in the planning files, the CLAUDE.md opening, dev/dev.R and issue 6's body; round 5 reviewed b4eb3dc (blurbs and pkgdown)
