@@ -100,14 +100,14 @@ Decided in the plan as mechanism; plan approved by the owner 2026-11-29.
 - [x] Implement; roxygen documents `editor` (servers 2024.4.0+) and the check
 
 ## Phase 5b: Live probe of remove and the listing, before Phase 6 (review O1)
-- [ ] With the existing CLI and helper: `mergin create` a scratch project `mm_probe_<yyyymmddHHMM>`,
+- [x] With the existing CLI and helper: `mergin create` a scratch project `mm_probe_<yyyymmddHHMM>`,
       `mergin remove` it, then `projects-list`: is a project scheduled for deletion still listed?
 
 ## Phase 6: `mm_remove()` verified by the listing
-- [ ] Tests first (`test-mm_remove.R`): ok, each exit-0 failure (incl. `unhandled`, `Missing
+- [x] Tests first (`test-mm_remove.R`): ok, each exit-0 failure (incl. `unhandled`, `Missing
       authorization data`), silent (still listed), a name never listed with `Error:` 404, listing
       fails; success also needs `Remote project removed` and no failure line (G3)
-- [ ] Implement; roxygen
+- [x] Implement; roxygen
 
 ## Phase 7: Live probe against a scratch project in the owned workspace
 - [ ] `mm_create()` a scratch project `mm_probe_<yyyymmddHHMM>`, `mm_download()` it twice; push a
@@ -125,6 +125,8 @@ Decided in the plan as mechanism; plan approved by the owner 2026-11-29.
 - [ ] `NEWS.md` bullet under a development heading (no version change): eight CLI call sites,
       the four functions that now need the helper's Python (A1), `MERGIN_URL` (B1)
 - [ ] `vignettes/getting-started.Rmd`: pull, status, remove, share checked; `editor`
+- [ ] `mm_collaborators()` roxygen: the lists are project-level grants, not workspace-inherited roles
+      (probe finding, findings.md)
 - [ ] `devtools::document()`, `lintr` per-file diff against `origin/main`, `pkgdown::check_pkgdown()`
 - [ ] Edit #4's body: `## Plan` / `## Decisions` from this plan, incl. the share-add exit-1 correction
 

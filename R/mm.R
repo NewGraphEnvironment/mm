@@ -132,6 +132,12 @@ mm_create_check <- function(path, output, name) {
 #' This is destructive - the project and all its data are removed from the
 #' server with no recovery. The local project directory is not touched.
 #'
+#' The CLI exits 0 when a removal fails (a missing project answers
+#' `HTTP Error: 404`), so the removal is checked: the CLI must print
+#' `Remote project removed` and no failure line, and [mm_list()] for the
+#' project's namespace must no longer list it. A listing that cannot be read
+#' is an error saying the removal is unverified.
+#'
 #' To prevent accidental deletion, you must explicitly pass `confirm = TRUE`.
 #'
 #' @param name Character. Full Mergin project name as `namespace/project`.
@@ -164,8 +170,27 @@ mm_remove <- function(name, confirm = FALSE) {
   mergin_bin <- mm_bin()
 
   cli::cli_alert_info("Removing Mergin project: {name}")
-  mm_run(mergin_bin, c("remove", name),
-                 what = "mm_remove(): mergin remove", merge = TRUE)
+  result <- mm_run(mergin_bin, c("remove", name),
+                   what = "mm_remove(): mergin remove", merge = TRUE)
+  shown <- mm_cli_tail(result)
+  if (!any(trimws(result) == "Remote project removed") ||
+        any(grepl(.mm_failure_re, result, ignore.case = TRUE))) {
+    stop("mm_remove(): mergin remove did not remove ", name, ".", shown,
+         call. = FALSE)
+  }
+  # A project scheduled for deletion drops out of the listing at once
+  # (measured 2026-11-29), which is what makes the listing a verdict.
+  listed <- tryCatch(mm_list(sub("/.*$", "", name))$project,
+                     error = function(e) e)
+  if (inherits(listed, "error")) {
+    stop("mm_remove(): mergin remove reported ", name, " removed, but the ",
+         "removal could not be verified: ", conditionMessage(listed), shown,
+         call. = FALSE)
+  }
+  if (name %in% listed) {
+    stop("mm_remove(): ", name, " is still listed after mergin remove.",
+         shown, call. = FALSE)
+  }
 
   cli::cli_alert_success("Mergin project removed: {name}")
   invisible(name)

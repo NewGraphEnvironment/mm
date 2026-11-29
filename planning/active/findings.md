@@ -27,6 +27,15 @@ The CLI exits 0 on most failures it handles (`Error: `, `Invalid project directo
 - `mm_status()` and `mm_collaborators()`: refuse output carrying a known failure line, or read through the Python helper and its JSON instead.
 - Tests against the fake Mergin for each exit-0 failure string.
 
+## Live probe of remove and the listing (2026-11-29, before Phase 6)
+
+Scratch project created in the owned workspace with `mm_create()` at 23:54Z, then the raw CLI and helper, mergin-client 0.14.2 against the public server (`data-raw`-free: `scratchpad/probe_remove.R`, not committed).
+
+- Listed by `projects-list` before `mergin remove`; not listed straight after, though `delete_project()` only schedules the deletion. So the listing is a sound verdict for `mm_remove()`.
+- `mergin remove` on success prints `Remote project removed`, exit 0.
+- `mergin remove` of the same name again, and of a name that never existed, prints `Error: Detail: The requested URL was not found on the server...`, `HTTP Error: 404`, exit 0. The listing alone would call both "removed" (review G3, confirmed live).
+- The new project's access lists are all empty (`owners`, `writers`, `editors`, `readers`), and `mergin share` printed nothing: on a workspace project the v1 access lists hold project-level grants only, not roles inherited from the workspace (the creator is the workspace owner and is not listed). `mm_collaborators()` has always meant project-level grants; its roxygen should say so.
+
 ## Errors Encountered
 
 | Error | Resolution |

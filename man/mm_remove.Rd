@@ -23,6 +23,12 @@ Permanently delete a project from the Mergin Maps server. Wraps
 This is destructive - the project and all its data are removed from the
 server with no recovery. The local project directory is not touched.
 
+The CLI exits 0 when a removal fails (a missing project answers
+\verb{HTTP Error: 404}), so the removal is checked: the CLI must print
+\verb{Remote project removed} and no failure line, and \code{\link[=mm_list]{mm_list()}} for the
+project's namespace must no longer list it. A listing that cannot be read
+is an error saying the removal is unverified.
+
 To prevent accidental deletion, you must explicitly pass \code{confirm = TRUE}.
 }
 \examples{

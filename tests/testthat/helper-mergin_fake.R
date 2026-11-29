@@ -128,6 +128,8 @@ fake_mergin_cli <- c(
   '  if (mode == "error") cat("Error: Detail: HTTP Error: 404\\n")',
   '  if (mode == "login") login_failed()',
   '  if (mode == "silent") cat("Remote project removed\\n")',
+  '  if (mode == "unhandled") cat("Unhandled exception!\\nTraceback...\\n")',
+  '  if (mode == "missing_auth") cat("Missing authorization data.\\nEither set environment variables\\n")',
   "}",
   'if (cmd == "share-add") {',
   '  mode <- st$share_add %||% "ok"; a <- commandArgs(TRUE)',
