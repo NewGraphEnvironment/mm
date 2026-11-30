@@ -133,9 +133,9 @@ line that does not exist**.
 
 Before a long run, commit. While it runs, touch nothing it reads: do issue bodies, PR text,
 reading, planning. If an edit cannot wait, kill the run rather than keep a result that has to be re-litigated. When a long run fails, get the `file:line` before forming any theory: a
-mid-flight edit and a real regression look identical in a summary line.
+mid-flight edit and a real regression look identical in a summary line. **A commit is an edit too** where a pre-commit hook stashes unstaged files: stage what the run reads, or hold the commit.
 
-*9 lines of evidence for this rule are in `conventions/agent-operations.md`.*
+*10 lines of evidence for this rule are in `conventions/agent-operations.md`.*
 
 ## 2. Subagents Are Evidence, Not Dependencies
 
@@ -1064,7 +1064,7 @@ Read a raw-accept `gh::gh()` result with `rawToChar(unclass(x))`, and stop on a 
 - `requireNamespace("pkg")` succeeds whenever **any** version is installed.
 
 ### `lintr` also resolves against the installed package, not the source tree
-For a `no visible binding` lint on a constant added on this branch, check `exists(name, asNamespace(pkg))` and reinstall before changing code.
+For a `no visible binding` lint on a constant added on this branch, check `exists(name, asNamespace(pkg))`, then lint against a scratch install, not a reinstall over the shared library.
 
 ### Regenerated binaries churn git even when nothing changed
 - Formats that embed a creation timestamp or other run-varying metadata produce a different file on every rebuild.
@@ -2605,7 +2605,7 @@ Skip planning for single-file edits, quick fixes, or tasks with obvious next ste
 
 ## The Workflow
 
-1. **Explore first** — Enter plan mode (read-only). Read code, trace paths, understand the problem before proposing anything. When the work codifies a pattern that already exists in multiple places (reference implementations across repos), read **every** reference in full, not just the canonical one — variation across references surfaces patches before v0.1 instead of as churn later (measured: reading all 4 references preempted 5 of the 7 fixes a dry-run would have found). Don't substitute Explore-agent summaries for direct reads; agents sometimes report existing files as absent.
+1. **Explore first** — Enter plan mode (read-only). Read code, trace paths, understand the problem before proposing anything. When the work codifies a pattern that already exists in multiple places (reference implementations across repos), read **every** reference in full, not just the canonical one — variation across references surfaces patches before v0.1 instead of as churn later. Don't substitute Explore-agent summaries for direct reads; agents sometimes report existing files as absent.
 2. **Plan to files** — Write the plan into 3 files in `planning/active/`:
    - `task_plan.md` — Phases with checkbox tasks
    - `findings.md` — Research, discoveries, technical analysis
@@ -2667,9 +2667,9 @@ Skip planning for single-file edits, quick fixes, or tasks with obvious next ste
 
    The thing reviewers catch that self-probing does not is **interop**. Ask the consumer.
 
-*42 lines of evidence for this rule are in `conventions/planning.md`.*
+*43 lines of evidence for this rule are in `conventions/planning.md`.*
 
-4. **Lock naming before the baseline** — If naming feedback surfaces during planning (legacy filename, inconsistency with an existing file family), fold the rename into the convention + task_plan BEFORE the baseline commit, not as a follow-up. Pre-baseline it's free; retrofitting after implementation cascades (measured: `build_exec_pdf.R` → `run_pagedown_exec_summary.R` locked in pre-baseline meant zero downstream rework).
+4. **Lock naming before the baseline** — If naming feedback surfaces during planning (legacy filename, inconsistency with an existing file family), fold the rename into the convention + task_plan BEFORE the baseline commit, not as a follow-up. Pre-baseline it's free; retrofitting after implementation cascades.
 5. **Commit the plan** — After Plan-agent review + fixes. This is the baseline.
 6. **Work in atomic commits** — Each commit bundles code changes WITH their checkbox flips; bookkeeping rides with a neighbour (Atomic Commits, below).
 7. **Code check before commit** — Run `/code-check` on staged diffs before committing, or once over the branch with `/code-check branch` before the PR (`feature-workflow.md`, "When to Skip"). Per commit, don't mark a task done until its diff passes review. In branch mode each commit still carries its own checkbox flip (Atomic Commits, below), the Validation box for `/code-check` is the one that waits for the branch review, and its fixes land as follow-up commits.
@@ -2725,8 +2725,8 @@ verdict is kept current.
 ## `research/` — what is known, outliving the issue that found it
 
 Three homes, one job each: **the PWF archive is the story, committed logs are the
-measurements, `research/` is the durable verdict** — floodplains' `research/README.md`
-had that framing before this section existed. A research file holds what is now *known*: a
+measurements, `research/` is the durable verdict**.
+A research file holds what is now *known*: a
 settled method, a measured fact about an external system, a search that established an
 absence — so that someone picking the work up months later does not re-derive it.
 `planning/archive/<issue>/` holds what was *done*, in order, for one issue, and is rarely
@@ -2737,7 +2737,7 @@ Configuration blocks — that is the archive README's `Measurement` and `Evidenc
 the raw numbers (committed logs). A living document revised as knowledge moves is the shape
 that moves the state of knowledge; a dated run record duplicates the archive.
 
-*7 lines of evidence for this rule are in `conventions/planning.md`.*
+*8 lines of evidence for this rule are in `conventions/planning.md`.*
 
 ### One topic file, revised in place — git is the version record
 
@@ -2772,11 +2772,10 @@ is the minimal form:
 - **When it was last true.** The file's date, and a section-level date wherever one
   section is re-verified alone. A research file whose numbers cannot be re-derived ages
   into folklore, and one that states a scope or a quantity drifts silently when the code
-  moves — three link documents, two of them research files, asserted a recompute "runs over
-  every WSG in the schema" after two commits had changed it (`agent-operations.md` §3, "Documents
+  moves (`agent-operations.md` §3, "Documents
   that share an ancestor corroborate nothing"). When code changes a behaviour a research
-  file describes, grep `research/` for the sentence. Files written before 2026-09-06 gain
-  the line when next revised; no fleet sweep is required.
+  file describes, grep `research/` for the sentence; a rebuild or a data-release bump needs the same grep, for the old values. One header date over a whole file overstates what was re-read: date each section or measurement, and a claim about a live source carries its read date. Merging prose drops the qualifier its heading carried, so test each unqualified sentence's figure against every referent now in scope. Files written before 2026-09-06 gain
+  the line when next revised.
 - **What produced it.** The script path or log prefix for a measurement; the source list or
   reference-manager collection for a literature review. Never a number without its producer.
 - **Which issues it came from and which it spawned.** The issue body links the research
@@ -2796,16 +2795,14 @@ Files dated before that carry a `yyyymmdd_` prefix; they are not being renamed.
 ```
 
 The README is the index. `CLAUDE.md` links the README once and cites an individual file
-only where a rule depends on it. Twenty-three topic files with no README and a `CLAUDE.md`
-citing four of them by path — link, measured 2026-09-06 — is the state this prevents.
+only where a rule depends on it.
 
 ### R packages and public repos
 
 `research/` is top-level and excluded from the tarball: `^research$` in `.Rbuildignore`
 (`code-check-r.md`, "`R CMD build` ships every top-level directory not in
 `.Rbuildignore`"). Not `inst/notes/` or `inst/research/`, which ship inside the installed
-package — the three packages carrying those (eight files, 2026-09-06) migrate by issue,
-forward-only. In a package, `research/` is also where durable reference notes go, because
+package; the packages carrying those (2026-09-06) migrate by issue, forward-only. In a package, `research/` is also where durable reference notes go, because
 `docs/` belongs to pkgdown and `inst/` ships. And a public tool repo's `research/` is
 public: report findings from internal work aggregated, never by the names of who it was for.
 
@@ -3236,7 +3233,7 @@ Run `lintr::lint_package()` before committing R package code. Fix all warnings �
 Where the package already carries a standing count, its total cannot say whether the branch
 added a lint: compare per file, linter class and source line, in a `git worktree` of `origin/main` and on
 the branch, then diff the two. Never stash for the baseline (`code-check-shell.md`, "A destructive
-setup and its undo must not share one timeout-able command"), and reinstall before trusting a lint
+setup and its undo must not share one timeout-able command"), and lint against a scratch install, not a reinstall over the shared library, before trusting a lint
 on a name the branch added (`code-check-r.md`, "`lintr` also resolves against the installed
 package, not the source tree").
 
