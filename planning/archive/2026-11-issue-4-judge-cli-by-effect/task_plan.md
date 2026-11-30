@@ -136,5 +136,5 @@ Decided in the plan as mechanism; plan approved by the owner 2026-11-29.
 - [x] `/code-check branch` clean (three-round floor)
 - [x] Restore-the-bug: each new verdict's test goes red with the check removed
 - [x] PWF checkboxes match landed work
-- [ ] `/planning-archive`, then `/gh-pr-push` with `Bump: minor`
+- [x] `/planning-archive`, then `/gh-pr-push` with `Bump: minor`
 
