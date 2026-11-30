@@ -14,13 +14,13 @@ Source:
 [`DESCRIPTION`](https://github.com/NewGraphEnvironment/mm/blob/main/DESCRIPTION)
 
 Irvine A (2026). *mm: Sync, Version History and File Reads for 'Mergin
-Maps' Projects*. R package version 0.1.0,
+Maps' Projects*. R package version 0.2.0,
 <https://github.com/NewGraphEnvironment/mm>.
 
     @Manual{,
       title = {mm: Sync, Version History and File Reads for 'Mergin Maps' Projects},
       author = {Allan Irvine},
       year = {2026},
-      note = {R package version 0.1.0},
+      note = {R package version 0.2.0},
       url = {https://github.com/NewGraphEnvironment/mm},
     }
