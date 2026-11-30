@@ -21,3 +21,10 @@
 - Phase 8, docs (CLAUDE.md, NEWS, vignette, research, issue #4 body Decisions): 74d496f
 - Validation: full suite 518 passing; restore-the-bug table, 17 rows red (findings.md)
 - Next: `/code-check branch` rounds, then archive and PR
+
+## Code-check, 2026-11-30
+
+- Round 1: one finding (the pre-pull read went by name, the client's v2 pull by id), fixed in c0ca2f3
+- Rounds 2 and 3: clean; round 3 traced round 1's mechanism over 12 places, all hold
+- Verdict: clean after 3 rounds, no inside-a-fix finding, reviewed c0ca2f3 (review-verdict.md)
+- Next: archive, PR

@@ -133,8 +133,8 @@ Decided in the plan as mechanism; plan approved by the owner 2026-11-29.
 
 ## Validation
 - [x] `devtools::test()` passes (with `NOT_CRAN=true` for any single-file rerun)
-- [ ] `/code-check branch` clean (three-round floor)
+- [x] `/code-check branch` clean (three-round floor)
 - [x] Restore-the-bug: each new verdict's test goes red with the check removed
-- [ ] PWF checkboxes match landed work
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive`, then `/gh-pr-push` with `Bump: minor`
 
