@@ -1,4 +1,4 @@
-# mm (development version)
+# mm 0.2.0
 
 * Every `mergin` CLI call is now judged by its effect, not the exit code,
   which is 0 on most failures (#4). `mm_pull()` checks the local version
@@ -14,6 +14,9 @@
   did.
 * The helper uses `MERGIN_URL`, as the CLI does, so its checks ask the server
   the CLI acted on.
+* The package's title and description say what it is for in one tagline,
+  matching the README, and the getting-started vignette sits under an Articles
+  menu on the site (its old address redirects there).
 
 # mm 0.1.0
 
