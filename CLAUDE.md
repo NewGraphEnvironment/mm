@@ -18,10 +18,11 @@ file name no client, project, host or private repository.
 The measured behaviour behind each is in `research/mergin_client_behaviour.md`.
 
 - **The CLI's exit code is not a verdict.** `mergin` exits 0 on most failures it
-  handles (`Error: `, `Invalid project directory`, `Cancelling...`). A create,
-  download, push or sync is judged by a side effect on disk or on the server; a
-  stdout match is only ever a stable prefix. A pull, remove, status, share and
-  collaborators read still trust the exit code (#4).
+  handles (`Error: `, `Invalid project directory`, `Cancelling...`, `Unable to log
+  in`). Every call is judged by a side effect on disk or on the server (the local
+  version, the server's versions, the project listing, the access lists read back);
+  a stdout match is only ever a stable prefix, and a status report by its headings.
+  Collaborators are read through the helper's JSON, not `mergin share` (#4).
 - **A download is pinned and judged by `.mergin/mergin.json`**, which the client
   writes last. It downloads into a directory this call created (`dir.create()` is
   the proof of ownership), deletes only that, and moves the copy with
@@ -35,17 +36,18 @@ The measured behaviour behind each is in `research/mergin_client_behaviour.md`.
 - **Never restore a file from the server before pulling**: geodiff reads the
   server's rows as local inserts and the pull duplicates them.
 - **Credentials come from env vars only**: `MERGIN_USERNAME` + `MERGIN_PASSWORD`, or `MERGIN_AUTH`.
+  The server is `MERGIN_URL` for the CLI and the helper alike, so a check asks the
+  server the CLI acted on.
 - **One resolver for Python binaries**, `.mm_python_bin()`: the `mm.python_venv`
   option, a checkout's `inst/python/.venv`, a `uv tool` root, then `PATH` for the
   CLI only. A venv is known by `pyvenv.cfg`; `python` comes only from a venv that
   also holds `bin/mergin`, never from `PATH`.
 - **Tests run against a fake Mergin** (`tests/testthat/helper-mergin_fake.R`): a
-  fake CLI and a fake helper sharing one JSON state file, so push and sync run their
-  real code offline. Mock both `mm_bin` and `mm_py_bin`.
+  fake CLI and a fake helper sharing one JSON state file, so every CLI wrapper runs
+  its real code offline. Mock both `mm_bin` and `mm_py_bin`.
 - **`system2()` runs through `/bin/sh`**, so every path or value argument is `shQuote()`d or
   validated first (`system2()` quotes the command itself). `mm_run()`
-  does it for the calls it carries. `mm_status()` and `mm_pull()` call `system2()` from
-  inside the project with no path argument; `mm_download()` and `mm_healthcheck()`
+  does it for the calls it carries; `mm_download()` and `mm_healthcheck()`
   call it themselves and quote their own arguments.
 
 <!-- BEGIN SOUL CONVENTIONS — DO NOT EDIT BELOW THIS LINE -->

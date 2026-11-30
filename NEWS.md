@@ -1,3 +1,20 @@
+# mm (development version)
+
+* Every `mergin` CLI call is now judged by its effect, not the exit code,
+  which is 0 on most failures (#4). `mm_pull()` checks the local version
+  against the server's, read before the call, and refuses the client's
+  unfinished pull state; `mm_status()` needs the report's headings;
+  `mm_remove()` needs the project gone from `mm_list()`; `mm_share()` reads
+  the grant back. Each raises where it used to report success.
+* `mm_share()` grants `"editor"` (servers at 2024.4.0 or later).
+* `mm_collaborators()` reads the access lists through the bundled helper, so a
+  failed read is an error rather than an empty table, and lists each user once
+  at the highest role held. `mm_pull()`, `mm_remove()`, `mm_share()` and
+  `mm_collaborators()` now need the helper's Python, as push and sync already
+  did.
+* The helper uses `MERGIN_URL`, as the CLI does, so its checks ask the server
+  the CLI acted on.
+
 # mm 0.1.0
 
 First release: an R client for Mergin Maps. Create, download, pull, push and

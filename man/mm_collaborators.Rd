@@ -24,6 +24,9 @@ read from the server through the bundled helper
 every project \code{\link[=mm_list]{mm_list()}} finds in \code{namespace} is read.
 }
 \details{
+These are the grants made on the project itself. A user who holds a role
+through the workspace, the project's creator among them, is not listed.
+
 Each user appears once per project, with the highest role held: \code{owner},
 \code{writer}, \code{editor} (servers at 2024.4.0 or later) or \code{reader}. A project
 whose access cannot be read is an error, never an empty result: \verb{mergin share} prints a failed login and exits 0, which used to read as "no

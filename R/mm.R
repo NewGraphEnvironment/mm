@@ -2048,6 +2048,9 @@ mm_geodiff_to_tibble <- function(data, project, from_version,
 #' (`MerginClient.project_user_permissions()`). When `project` is `NULL`,
 #' every project [mm_list()] finds in `namespace` is read.
 #'
+#' These are the grants made on the project itself. A user who holds a role
+#' through the workspace, the project's creator among them, is not listed.
+#'
 #' Each user appears once per project, with the highest role held: `owner`,
 #' `writer`, `editor` (servers at 2024.4.0 or later) or `reader`. A project
 #' whose access cannot be read is an error, never an empty result: `mergin
@@ -2171,8 +2174,7 @@ mm_access_to_tibble <- function(access, project) {
 #' }
 #' @export
 mm_share <- function(name, user,
-                             permissions = c("reader", "editor", "writer",
-                                             "owner")) {
+                     permissions = c("reader", "editor", "writer", "owner")) {
   permissions <- match.arg(permissions)
   chk::chk_string(name)
   chk::chk_string(user)

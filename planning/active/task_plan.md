@@ -119,17 +119,17 @@ Decided in the plan as mechanism; plan approved by the owner 2026-11-29.
       grant appears in the lists the check reads (changed from "no `mm_share()` live")
 
 ## Phase 8: Docs
-- [ ] `CLAUDE.md` client rules (and the fake-Mergin bullet: every wrapper): drop "a pull, remove, status, share and collaborators read still
+- [x] `CLAUDE.md` client rules (and the fake-Mergin bullet: every wrapper): drop "a pull, remove, status, share and collaborators read still
       trust the exit code"; the `system2()` bullet no longer names `mm_status()`/`mm_pull()`
-- [ ] `research/mergin_client_behaviour.md`: correct `Unhandled exception!` (exits 0, A3); section on pull/status/remove/share/share-add exits,
+- [x] `research/mergin_client_behaviour.md`: correct `Unhandled exception!` (exits 0, A3); section on pull/status/remove/share/share-add exits,
       the unfinished-pull `Done`, the old-server reader duplication; `**Verified:**` line updated
-- [ ] `NEWS.md` bullet under a development heading (no version change): eight CLI call sites,
+- [x] `NEWS.md` bullet under a development heading (no version change): eight CLI call sites,
       the four functions that now need the helper's Python (A1), `MERGIN_URL` (B1)
-- [ ] `vignettes/getting-started.Rmd`: pull, status, remove, share checked; `editor`
-- [ ] `mm_collaborators()` roxygen: the lists are project-level grants, not workspace-inherited roles
+- [x] `vignettes/getting-started.Rmd`: pull, status, remove, share checked; `editor`
+- [x] `mm_collaborators()` roxygen: the lists are project-level grants, not workspace-inherited roles
       (probe finding, findings.md)
-- [ ] `devtools::document()`, `lintr` per-file diff against `origin/main`, `pkgdown::check_pkgdown()`
-- [ ] Edit #4's body: `## Plan` / `## Decisions` from this plan, incl. the share-add exit-1 correction
+- [x] `devtools::document()`, `lintr` per-file diff against `origin/main`, `pkgdown::check_pkgdown()`
+- [x] Edit #4's body: `## Plan` / `## Decisions` from this plan, incl. the share-add exit-1 correction
 
 ## Validation
 - [ ] `devtools::test()` passes (with `NOT_CRAN=true` for any single-file rerun)
