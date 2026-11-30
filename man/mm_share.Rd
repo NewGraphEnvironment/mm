@@ -4,14 +4,17 @@
 \alias{mm_share}
 \title{Share a Mergin Project with a Collaborator}
 \usage{
-mm_share(name, user, permissions = c("reader", "writer", "owner"))
+mm_share(name, user, permissions = c("reader", "editor", "writer", "owner"))
 }
 \arguments{
 \item{name}{Character. Full Mergin project name as \code{namespace/project}.}
 
-\item{user}{Character. Mergin username to grant access to.}
+\item{user}{Character. Mergin username to grant access to (not an email:
+the project's access lists hold usernames).}
 
-\item{permissions}{Character. One of \code{"reader"}, \code{"writer"}, or \code{"owner"}.}
+\item{permissions}{Character. One of \code{"reader"}, \code{"editor"}, \code{"writer"} or
+\code{"owner"}. \code{"editor"} needs a server at 2024.4.0 or later; an older one
+refuses it.}
 }
 \value{
 Invisible character - the username that was granted access.
@@ -19,6 +22,14 @@ Invisible character - the username that was granted access.
 \description{
 Grant another Mergin user access to a project. Wraps \verb{mergin share-add}
 from the mergin-client CLI (see \code{mm_bin()}).
+}
+\details{
+\code{share-add} prints a failed login and exits 0, so the grant is read back
+with \code{\link[=mm_collaborators]{mm_collaborators()}}: \code{user} must be listed with the role asked or a
+higher one (reader < editor < writer < owner), compared without regard to
+case. A higher role already held stands, since \code{share-add} only adds, and
+raises a \code{warning()}. Anything else is an error carrying the CLI output,
+including a grant that cannot be read back.
 }
 \examples{
 \dontrun{

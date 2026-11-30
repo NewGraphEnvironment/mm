@@ -17,6 +17,25 @@ Fetch updates from the Mergin Maps server for a local project. Wraps
 \verb{mergin pull} from the mergin-client CLI. Always run before
 \code{\link[=mm_push]{mm_push()}} to avoid conflicts.
 }
+\details{
+The CLI exits 0 when a pull fails, so the outcome is checked rather than
+read from the exit code. The server's version is read before the call, by
+the project's id as the client's own pull asks (a server that cannot be
+asked, or is behind the local copy, stops the pull before it starts), and
+after it:
+\itemize{
+\item the CLI printed \code{Done} or \verb{Project is up to date}, and no failure line;
+\item the client logged no failure for this call, and logged the pull finished
+at the new local version when the version moved;
+\item the local version is at least that server version;
+\item the client did not leave the project in its unfinished pull state (a
+GeoPackage held open while a pull had to write a conflicted copy). That
+pull still prints \code{Done} and moves the local version.
+}
+
+Any failure, including a non-zero exit, is an error carrying the CLI output
+and the client log lines this call wrote.
+}
 \examples{
 \dontrun{
 mm_pull("~/projects/river_survey")

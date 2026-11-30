@@ -162,25 +162,6 @@ test_that("mm_collaborators rejects bad project name", {
                "namespace/project")
 })
 
-test_that("mm_parse_share parses tab-separated output", {
-  out <- c(
-    "acme_user2       \twriter              ",
-    "Guest Editor\teditor              ",
-    ""
-  )
-  result <- mm_parse_share(out, "ns/proj")
-  expect_equal(nrow(result), 2)
-  expect_equal(result$project, c("ns/proj", "ns/proj"))
-  expect_equal(result$user, c("acme_user2", "Guest Editor"))
-  expect_equal(result$permissions, c("writer", "editor"))
-})
-
-test_that("mm_parse_share handles empty output", {
-  result <- mm_parse_share(character(), "ns/proj")
-  expect_equal(nrow(result), 0)
-  expect_named(result, c("project", "user", "permissions"))
-})
-
 test_that("mm_history rejects bad project name", {
   expect_error(mm_history("missing_slash"), "namespace/project")
 })
@@ -739,4 +720,13 @@ test_that("mm_py_script points at the shipped script", {
   expect_true(file.exists(mm_py_script("mergin_history.py")))
   err <- expect_error(mm_py_script("no_such_script.py"))
   expect_false(grepl("uv sync", conditionMessage(err), fixed = TRUE))
+})
+
+test_that("remove, share and collaborators refuse a name with two slashes", {
+  # The CLI's remove prints "Incorrect namespace/project format" and exits 0.
+  withr::local_envvar(MERGIN_USERNAME = "u", MERGIN_PASSWORD = "p")
+  expect_error(mm_remove("a/b/c", confirm = TRUE), "namespace/project")
+  expect_error(mm_share("a/b/c", "user", "writer"), "namespace/project")
+  expect_error(mm_collaborators(project = "a/b/c"), "namespace/project")
+  expect_error(mm_remove("/b", confirm = TRUE), "namespace/project")
 })

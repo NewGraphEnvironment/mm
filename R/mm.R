@@ -132,6 +132,12 @@ mm_create_check <- function(path, output, name) {
 #' This is destructive - the project and all its data are removed from the
 #' server with no recovery. The local project directory is not touched.
 #'
+#' The CLI exits 0 when a removal fails (a missing project answers
+#' `HTTP Error: 404`), so the removal is checked: the CLI must print
+#' `Remote project removed` and no failure line, and [mm_list()] for the
+#' project's namespace must no longer list it. A listing that cannot be read
+#' is an error saying the removal is unverified.
+#'
 #' To prevent accidental deletion, you must explicitly pass `confirm = TRUE`.
 #'
 #' @param name Character. Full Mergin project name as `namespace/project`.
@@ -148,7 +154,7 @@ mm_create_check <- function(path, output, name) {
 mm_remove <- function(name, confirm = FALSE) {
   chk::chk_string(name)
   chk::chk_flag(confirm)
-  if (!grepl("/", name, fixed = TRUE)) {
+  if (!grepl("^[^/]+/[^/]+$", name)) {
     stop("name must be in the form 'namespace/project', got: ", name,
          call. = FALSE)
   }
@@ -164,8 +170,27 @@ mm_remove <- function(name, confirm = FALSE) {
   mergin_bin <- mm_bin()
 
   cli::cli_alert_info("Removing Mergin project: {name}")
-  mm_run(mergin_bin, c("remove", name),
-                 what = "mm_remove(): mergin remove", merge = TRUE)
+  result <- mm_run(mergin_bin, c("remove", name),
+                   what = "mm_remove(): mergin remove", merge = TRUE)
+  shown <- mm_cli_tail(result)
+  if (!any(trimws(result) == "Remote project removed") ||
+        any(grepl(.mm_failure_re, result, ignore.case = TRUE))) {
+    stop("mm_remove(): mergin remove did not remove ", name, ".", shown,
+         call. = FALSE)
+  }
+  # A project scheduled for deletion drops out of the listing at once
+  # (measured 2026-11-29), which is what makes the listing a verdict.
+  listed <- tryCatch(mm_list(sub("/.*$", "", name))$project,
+                     error = function(e) e)
+  if (inherits(listed, "error")) {
+    stop("mm_remove(): mergin remove reported ", name, " removed, but the ",
+         "removal could not be verified: ", conditionMessage(listed), shown,
+         call. = FALSE)
+  }
+  if (name %in% listed) {
+    stop("mm_remove(): ", name, " is still listed after mergin remove.",
+         shown, call. = FALSE)
+  }
 
   cli::cli_alert_success("Mergin project removed: {name}")
   invisible(name)
@@ -176,6 +201,12 @@ mm_remove <- function(name, confirm = FALSE) {
 #' Display pending local and server changes for a Mergin project directory.
 #' Wraps `mergin status` from the mergin-client CLI. Run before [mm_sync()]
 #' to preview what will be uploaded.
+#'
+#' The CLI exits 0 when it cannot compute a status (a failed login, an
+#' invalid project directory, a server error), printing the failure in place
+#' of the report. So the report must carry its `### Server changes:` and
+#' `### Local changes:` headings, with no failure line above them; anything
+#' else is an error carrying the CLI output.
 #'
 #' Note: a segfault on `mergin status` is a known issue after schema changes
 #' (e.g., adding columns to a gpkg). If status segfaults, just call
@@ -204,18 +235,23 @@ mm_status <- function(path) {
   mergin_bin <- mm_bin()
 
   cli::cli_alert_info("Mergin status: {path}")
-  result <- withr::with_dir(path, {
-    system2(mergin_bin, args = "status", stdout = TRUE, stderr = TRUE)
-  })
-  exit_code <- attr(result, "status")
-  if (!is.null(exit_code) && exit_code != 0) {
-    cli::cli_alert_danger("mergin status failed (exit code {exit_code})")
-    cli::cli_text(paste(result, collapse = "\n"))
-    stop("mm_status() failed. See output above.", call. = FALSE)
+  result <- mm_run(mergin_bin, "status", dir = path, merge = TRUE,
+                   what = "mm_status(): mergin status", error = FALSE)
+  status <- attr(result, "status")
+  # A report the client computed always carries both headings. A failure line
+  # counts only above the first: below it the lines are file paths.
+  first <- which(grepl("^### Server changes:", result))[1]
+  headings <- !is.na(first) && any(grepl("^### Local changes:", result))
+  above <- if (headings) result[seq_len(first - 1L)] else result
+  if (status != 0L || !headings ||
+        any(grepl(.mm_failure_re, above, ignore.case = TRUE))) {
+    stop("mm_status(): mergin status did not report",
+         if (status != 0L) paste0(" (exit ", status, ")"), ".",
+         mm_cli_tail(result), call. = FALSE)
   }
 
   cat(result, sep = "\n")
-  invisible(result)
+  invisible(as.character(result))
 }
 
 #' Pull Server Changes for a Mergin Project
@@ -223,6 +259,22 @@ mm_status <- function(path) {
 #' Fetch updates from the Mergin Maps server for a local project. Wraps
 #' `mergin pull` from the mergin-client CLI. Always run before
 #' [mm_push()] to avoid conflicts.
+#'
+#' The CLI exits 0 when a pull fails, so the outcome is checked rather than
+#' read from the exit code. The server's version is read before the call, by
+#' the project's id as the client's own pull asks (a server that cannot be
+#' asked, or is behind the local copy, stops the pull before it starts), and
+#' after it:
+#' * the CLI printed `Done` or `Project is up to date`, and no failure line;
+#' * the client logged no failure for this call, and logged the pull finished
+#'   at the new local version when the version moved;
+#' * the local version is at least that server version;
+#' * the client did not leave the project in its unfinished pull state (a
+#'   GeoPackage held open while a pull had to write a conflicted copy). That
+#'   pull still prints `Done` and moves the local version.
+#'
+#' Any failure, including a non-zero exit, is an error carrying the CLI output
+#' and the client log lines this call wrote.
 #'
 #' @param path Character. Path to the local Mergin project directory.
 #'
@@ -247,19 +299,94 @@ mm_pull <- function(path) {
   mm_check_auth()
   mergin_bin <- mm_bin()
 
+  pre_local <- mm_local_version(path)
+  pre_num <- mm_version_num(pre_local)
+  # Asked by the project's id, as the client's own pull asks, so a project
+  # renamed on the server is found and the pull can repair the local name.
+  server <- tryCatch(
+    mm_py_json(c("server-version", "--path", path),
+               paste("the server's version of", path)),
+    error = function(e) e
+  )
+  server_num <- if (inherits(server, "error")) NA_integer_ else
+    mm_version_num(as.character(server$version %||% NA_character_))
+  if (is.na(server_num)) {
+    stop("mm_pull(): the server's version of the project could not be read, ",
+         "so nothing was pulled.",
+         if (inherits(server, "error")) paste0("\n", conditionMessage(server)),
+         call. = FALSE)
+  }
+  server_version <- paste0("v", server_num)
+  if (!is.na(pre_num) && server_num < pre_num) {
+    stop("mm_pull(): the server is at ", server_version, ", behind the local ",
+         pre_local, ": the project was replaced on the server or the local ",
+         ".mergin/ is stale. Nothing was pulled.", call. = FALSE)
+  }
+  log_path <- fs::path(path, ".mergin", "client-log.txt")
+  n_log_pre <- mm_log_length(log_path)
+
   cli::cli_alert_info("Pulling Mergin changes: {path}")
-  result <- withr::with_dir(path, {
-    system2(mergin_bin, args = "pull", stdout = TRUE, stderr = TRUE)
-  })
-  exit_code <- attr(result, "status")
-  if (!is.null(exit_code) && exit_code != 0) {
-    cli::cli_alert_danger("mergin pull failed (exit code {exit_code})")
-    cli::cli_text(paste(result, collapse = "\n"))
-    stop("mm_pull() failed. See output above.", call. = FALSE)
+  result <- mm_run(mergin_bin, "pull", dir = path, merge = TRUE,
+                   what = "mm_pull(): mergin pull", error = FALSE)
+  status <- attr(result, "status")
+  log_new <- mm_log_slice(log_path, n_log_pre)
+  shown <- mm_cli_tail(result, log_new)
+
+  # A bad MERGIN_AUTH prints "Detail: Auth token error" and exits 0, a line
+  # no failure pattern names; so the CLI's own success line is required.
+  done <- any(grepl("(^|\\s)Done$|^Project is up to date$", trimws(result)))
+  if (status != 0L || !done ||
+        any(grepl(paste0(.mm_failure_re, "|pull cancelled"), c(result, log_new),
+                  ignore.case = TRUE))) {
+    stop("mm_pull(): mergin pull did not complete",
+         if (status != 0L) paste0(" (exit ", status, ")"), ".", shown,
+         call. = FALSE)
+  }
+  if (fs::dir_exists(fs::path(path, ".mergin", "unfinished_pull")) ||
+        any(grepl("project left in the unfinished pull state", log_new,
+                  fixed = TRUE))) {
+    stop("mm_pull(): the client left the project in its unfinished pull ",
+         "state: the pull could not write a conflicted copy, usually because ",
+         "a GeoPackage was open. Close QGIS (or whatever holds the project's ",
+         "files) and pull again; the client's next pull resolves it and keeps ",
+         "your local edits as a conflicted copy. Do not take a fresh copy: it ",
+         "would drop unpushed edits.", shown, call. = FALSE)
+  }
+  post_local <- mm_local_version(path)
+  post_num <- mm_version_num(post_local)
+  if (is.na(post_num) || post_num < server_num) {
+    stop("mm_pull(): the local copy is at ", post_local, " but the server was ",
+         "at ", server_version, " before the pull; the pull did not take ",
+         "effect.", shown, call. = FALSE)
+  }
+  # The client writes mergin.json after applying a pull and logs "pull
+  # finished" last, so a moved version with no such line is unfinished.
+  if ((is.na(pre_num) || post_num > pre_num) &&
+        !post_local %in% mm_log_versions(log_new,
+                                         "pull finished -- at version (v\\d+)")) {
+    stop("mm_pull(): the local metadata moved to ", post_local, " but the ",
+         "client logged no finished pull for it, so .mergin/ may hold stale ",
+         "base files. Take a fresh copy with mm_download().", shown,
+         call. = FALSE)
   }
 
-  cli::cli_alert_success("Pulled changes for: {path}")
-  invisible(result)
+  cli::cli_alert_success("Pulled: {path} (version {post_local})")
+  invisible(as.character(result))
+}
+
+#' The tail of a CLI call's output and of the client log lines it wrote
+#'
+#' @param result Character. CLI output.
+#' @param log_new Character. Client-log lines this call wrote.
+#' @return Character scalar to append to an error message.
+#' @keywords internal
+#' @noRd
+mm_cli_tail <- function(result, log_new = character(0)) {
+  paste0("\nCLI output:\n", paste(utils::tail(result, 20), collapse = "\n"),
+         if (length(log_new)) {
+           paste0("\nClient log (this call):\n",
+                  paste(utils::tail(log_new, 20), collapse = "\n"))
+         })
 }
 
 #' Download a Mergin Project for the First Time
@@ -908,15 +1035,15 @@ mm_sync_diagnose <- function(path, pre_version, pending_pre, lines) {
 #'
 #' Each is a string the client really writes: `Error: `, `Invalid project
 #' directory` and `Cancelling` are what `cli.py` prints before exiting 0, and
-#' `Unhandled exception` precedes a traceback; `push finish failed!` and
-#' `push aborted` are client-log lines; the HTTP forms are what a
+#' `Unhandled exception` precedes a traceback; `push finish failed!`,
+#' `push aborted` and `pull aborted` are client-log lines; the HTTP forms are what a
 #' `ClientError` renders as (`HTTP Error: 404`) and the older `HTTP code`
 #' wording. The literal `ClientError` appears only inside a traceback, which
 #' `Unhandled exception` already covers.
 #' @keywords internal
 #' @noRd
 .mm_failure_re <- paste(
-  c("push failed", "push finish failed", "push aborted",
+  c("push failed", "push finish failed", "push aborted", "pull aborted",
     "HTTP code [45][0-9]{2}", "HTTP Error:? [45][0-9]{2}",
     "^Error: ", "Unhandled exception", "Invalid project directory",
     "^Cancelling", "Unable to log in", "Missing authorization data"),
@@ -1922,10 +2049,19 @@ mm_geodiff_to_tibble <- function(data, project, from_version,
 
 #' List Collaborators on Mergin Projects
 #'
-#' Build a tibble of user permissions across one or more Mergin projects.
-#' Wraps `mergin share PROJECT` from the mergin-client CLI. When `project`
-#' is `NULL`, `namespace` is used to discover all projects via
-#' `mergin list-projects` and permissions are fetched for each.
+#' Build a tibble of user permissions across one or more Mergin projects,
+#' read from the server through the bundled helper
+#' (`MerginClient.project_user_permissions()`). When `project` is `NULL`,
+#' every project [mm_list()] finds in `namespace` is read.
+#'
+#' These are the grants made on the project itself. A user who holds a role
+#' through the workspace, the project's creator among them, is not listed.
+#'
+#' Each user appears once per project, with the highest role held: `owner`,
+#' `writer`, `editor` (servers at 2024.4.0 or later) or `reader`. A project
+#' whose access cannot be read is an error, never an empty result: `mergin
+#' share` prints a failed login and exits 0, which used to read as "no
+#' collaborators".
 #'
 #' @param project Character vector of full project names as
 #'   `namespace/project`. If `NULL`, all projects under `namespace` are
@@ -1956,7 +2092,7 @@ mm_collaborators <- function(project = NULL, namespace = NULL) {
     chk::chk_string(namespace)
   } else {
     chk::chk_character(project)
-    bad <- !grepl("/", project, fixed = TRUE)
+    bad <- !grepl("^[^/]+/[^/]+$", project)
     if (any(bad)) {
       stop("project entries must be 'namespace/project', got: ",
            paste(project[bad], collapse = ", "), call. = FALSE)
@@ -1964,7 +2100,6 @@ mm_collaborators <- function(project = NULL, namespace = NULL) {
   }
 
   mm_check_auth()
-  mergin_bin <- mm_bin()
 
   # One lister, not a CLI one and an API one. This used to parse `mergin
   # list-projects` tabular output with a regex that discarded the size and
@@ -1980,38 +2115,42 @@ mm_collaborators <- function(project = NULL, namespace = NULL) {
 
   rows <- lapply(project, function(p) {
     cli::cli_alert_info("Fetching collaborators: {p}")
-    out <- mm_run(mergin_bin, c("share", p),
-                          what = paste0("mm_collaborators(): mergin share ", p))
-    mm_parse_share(out, p)
+    access <- mm_py_json(c("collaborators", "--project", p),
+                         paste("the collaborators of", p))
+    mm_access_to_tibble(access, p)
   })
 
   do.call(rbind, rows)
 }
 
-#' Parse mergin share output into a tibble
+#' One row per user, with the highest role a project's access lists give
 #'
-#' @param out Character vector from `mergin share PROJECT`.
+#' A role's list also holds everyone above it (an owner is in `writers` and
+#' `readers` too), so each user is kept at the first role, highest first, whose
+#' list holds them. `editors` is absent on a server without that role.
+#'
+#' @param access List from the helper's `collaborators`: `owners`, `writers`,
+#'   `readers` and optionally `editors`, each usernames.
 #' @param project Character scalar project name (for the project column).
 #' @return Tibble with columns `project`, `user`, `permissions`.
 #' @keywords internal
-mm_parse_share <- function(out, project) {
-  valid <- c("reader", "editor", "writer", "owner")
-  out <- out[nzchar(out)]
-  parts <- strsplit(out, "\t", fixed = TRUE)
-  parts <- Filter(function(x) length(x) >= 2, parts)
-  empty <- tibble::tibble(
-    project = character(), user = character(), permissions = character()
-  )
-  if (length(parts) == 0) return(empty)
-  users <- trimws(vapply(parts, `[[`, character(1), 1))
-  perms <- trimws(vapply(parts, `[[`, character(1), 2))
-  keep <- perms %in% valid
-  if (!any(keep)) return(empty)
-  tibble::tibble(
-    project = project,
-    user = users[keep],
-    permissions = perms[keep]
-  )
+mm_access_to_tibble <- function(access, project) {
+  lists <- c(owner = "owners", writer = "writers", editor = "editors",
+             reader = "readers")
+  if (!is.list(access) ||
+        !all(c("owners", "writers", "readers") %in% names(access))) {
+    stop("The access record for ", project, " carries no owners, writers ",
+         "and readers lists.", call. = FALSE)
+  }
+  user <- character(0)
+  role <- character(0)
+  for (r in names(lists)) {
+    held <- setdiff(unique(as.character(unlist(access[[lists[[r]]]]))), user)
+    user <- c(user, held)
+    role <- c(role, rep(r, length(held)))
+  }
+  tibble::tibble(project = rep(project, length(user)), user = user,
+                 permissions = role)
 }
 
 #' Share a Mergin Project with a Collaborator
@@ -2019,9 +2158,19 @@ mm_parse_share <- function(out, project) {
 #' Grant another Mergin user access to a project. Wraps `mergin share-add`
 #' from the mergin-client CLI (see `mm_bin()`).
 #'
+#' `share-add` prints a failed login and exits 0, so the grant is read back
+#' with [mm_collaborators()]: `user` must be listed with the role asked or a
+#' higher one (reader < editor < writer < owner), compared without regard to
+#' case. A higher role already held stands, since `share-add` only adds, and
+#' raises a `warning()`. Anything else is an error carrying the CLI output,
+#' including a grant that cannot be read back.
+#'
 #' @param name Character. Full Mergin project name as `namespace/project`.
-#' @param user Character. Mergin username to grant access to.
-#' @param permissions Character. One of `"reader"`, `"writer"`, or `"owner"`.
+#' @param user Character. Mergin username to grant access to (not an email:
+#'   the project's access lists hold usernames).
+#' @param permissions Character. One of `"reader"`, `"editor"`, `"writer"` or
+#'   `"owner"`. `"editor"` needs a server at 2024.4.0 or later; an older one
+#'   refuses it.
 #'
 #' @return Invisible character - the username that was granted access.
 #'
@@ -2031,11 +2180,11 @@ mm_parse_share <- function(out, project) {
 #' }
 #' @export
 mm_share <- function(name, user,
-                             permissions = c("reader", "writer", "owner")) {
+                     permissions = c("reader", "editor", "writer", "owner")) {
   permissions <- match.arg(permissions)
   chk::chk_string(name)
   chk::chk_string(user)
-  if (!grepl("/", name, fixed = TRUE)) {
+  if (!grepl("^[^/]+/[^/]+$", name)) {
     stop("name must be in the form 'namespace/project', got: ", name,
          call. = FALSE)
   }
@@ -2044,10 +2193,34 @@ mm_share <- function(name, user,
   mergin_bin <- mm_bin()
 
   cli::cli_alert_info("Sharing {name} with {user} ({permissions})")
-  mm_run(
+  # share-add catches nothing: a refused role or a missing project is a
+  # traceback and exit 1, which raises here. A failed login exits 0.
+  result <- mm_run(
     mergin_bin, c("share-add", name, user, "--permissions", permissions),
     what = "mm_share(): mergin share-add", merge = TRUE
   )
+
+  roles <- c("reader", "editor", "writer", "owner")
+  collab <- tryCatch(mm_collaborators(name), error = function(e) e)
+  if (inherits(collab, "error")) {
+    stop("mm_share(): mergin share-add ran but the grant to ", user,
+         " could not be verified: ", conditionMessage(collab),
+         mm_cli_tail(result), call. = FALSE)
+  }
+  held <- collab$permissions[tolower(collab$user) == tolower(user)]
+  rank <- if (length(held)) max(match(held, roles)) else 0L
+  if (rank < match(permissions, roles)) {
+    stop("mm_share(): ", user, " is not listed on ", name, " as ",
+         permissions, " or above after mergin share-add",
+         if (rank > 0L) paste0(" (holds ", roles[[rank]], ")"), ". `user` ",
+         "must be a Mergin username, not an email.", mm_cli_tail(result),
+         call. = FALSE)
+  }
+  if (rank > match(permissions, roles)) {
+    warning("mm_share(): ", user, " already holds ", roles[[rank]], " on ",
+            name, "; share-add only adds, so that role stands.",
+            call. = FALSE)
+  }
 
   cli::cli_alert_success("Shared {name} with {user} ({permissions})")
   invisible(user)

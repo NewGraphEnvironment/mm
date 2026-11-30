@@ -18,6 +18,12 @@ Wraps \verb{mergin status} from the mergin-client CLI. Run before \code{\link[=m
 to preview what will be uploaded.
 }
 \details{
+The CLI exits 0 when it cannot compute a status (a failed login, an
+invalid project directory, a server error), printing the failure in place
+of the report. So the report must carry its \verb{### Server changes:} and
+\verb{### Local changes:} headings, with no failure line above them; anything
+else is an error carrying the CLI output.
+
 Note: a segfault on \verb{mergin status} is a known issue after schema changes
 (e.g., adding columns to a gpkg). If status segfaults, just call
 \code{\link[=mm_pull]{mm_pull()}} then \code{\link[=mm_push]{mm_push()}} directly.

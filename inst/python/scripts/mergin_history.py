@@ -20,10 +20,13 @@ def build_client() -> MerginClient:
     user = os.environ.get("MERGIN_USERNAME")
     password = os.environ.get("MERGIN_PASSWORD")
     token = os.environ.get("MERGIN_AUTH")
+    # The CLI takes its server from MERGIN_URL. Read the same one, or a check
+    # made here asks a different server from the one the CLI acted on.
+    url = os.environ.get("MERGIN_URL") or None
     if user and password:
-        return MerginClient(login=user, password=password)
+        return MerginClient(url=url, login=user, password=password)
     if token:
-        return MerginClient(auth_token=token)
+        return MerginClient(url=url, auth_token=token)
     raise SystemExit(
         "No Mergin auth. Set MERGIN_USERNAME+MERGIN_PASSWORD or MERGIN_AUTH."
     )
@@ -33,6 +36,32 @@ def cmd_versions(args: argparse.Namespace) -> None:
     client = build_client()
     versions = client.project_versions(args.project, since=args.since)
     json.dump(versions, sys.stdout, default=str)
+
+
+def _server_version(client, path: str) -> dict:
+    """The server's current version of a local project, asked by its id.
+
+    The id comes from the client's own reading of the metadata. A pull on a
+    server with v2 pull asks by id too, so a project renamed on the server is
+    still found, and that pull repairs the local name; asked by the stored name
+    it would 404 and the copy could never be pulled again. Metadata from a
+    client before February 2023 has no id and is asked by name.
+    """
+    from mergin.common import ClientError
+    from mergin.merginproject import MerginProject
+
+    mp = MerginProject(path)
+    try:
+        key = mp.project_id()
+    except ClientError:
+        key = mp.project_full_name()
+    info = client.project_info(key)
+    return {"version": info.get("version"), "asked": key}
+
+
+def cmd_server_version(args: argparse.Namespace) -> None:
+    """Emit the server's current version of a local project as JSON."""
+    json.dump(_server_version(build_client(), args.path), sys.stdout)
 
 
 def cmd_local_changes(args: argparse.Namespace) -> None:
@@ -324,6 +353,20 @@ def _project_files(client, project: str, version):
     return resolved, info["files"]
 
 
+def cmd_collaborators(args: argparse.Namespace) -> None:
+    """Emit a project's access lists as JSON, as the client returns them.
+
+    `project_user_permissions()` gives `owners`, `writers` and `readers`, and
+    `editors` on a server with that role (2024.4.0 or later). A role's list
+    also holds everyone above it; the R wrapper keeps each user's highest.
+    `mergin share` prints the same lists as text, but a failed login there
+    prints one line and exits 0, which read as "no collaborators". Here any
+    failure raises and exits non-zero.
+    """
+    client = build_client()
+    json.dump(client.project_user_permissions(args.project), sys.stdout)
+
+
 def cmd_project_files(args: argparse.Namespace) -> None:
     """Emit a project's file list, so a caller can decide what is worth fetching."""
     client = build_client()
@@ -469,6 +512,12 @@ def main() -> None:
     p_lc.add_argument("--path", required=True)
     p_lc.set_defaults(func=cmd_local_changes)
 
+    p_sv = sub.add_parser(
+        "server-version", help="Server's current version of a local project"
+    )
+    p_sv.add_argument("--path", required=True)
+    p_sv.set_defaults(func=cmd_server_version)
+
     p_c = sub.add_parser("changeset", help="Per-file changes at a version")
     p_c.add_argument("--project", required=True)
     p_c.add_argument("--version", required=True)
@@ -487,6 +536,10 @@ def main() -> None:
     p_pl = sub.add_parser("projects-list", help="Projects in a workspace")
     p_pl.add_argument("--namespace", required=True)
     p_pl.set_defaults(func=cmd_projects_list)
+
+    p_co = sub.add_parser("collaborators", help="A project's access lists")
+    p_co.add_argument("--project", required=True)
+    p_co.set_defaults(func=cmd_collaborators)
 
     p_pf = sub.add_parser("project-files", help="Files in a project")
     p_pf.add_argument("--project", required=True)
