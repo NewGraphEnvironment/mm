@@ -1,6 +1,6 @@
 # What the mergin client does, measured, for mm's push, sync and fetch
 
-**Verified:** 2026-11-19 (file history 2026-11-27; pull, status, remove and share 2026-11-29, #4) against mergin-client 0.14.2 (read from source) and the `acme` workspace · **Produced by:** source reads of `cli.py`, `client.py`, `client_push.py`, `client_pull.py`, `merginproject.py`, `editor.py`; live probes against a working workspace, the last on scratch projects created and removed for the purpose.
+**Verified:** 2026-11-29 (pull, status, remove and share, #4; push, sync and fetch 2026-11-19; file history 2026-11-27) against mergin-client 0.14.2 (read from source) and the `acme` workspace · **Produced by:** source reads of `cli.py`, `client.py`, `client_push.py`, `client_pull.py`, `merginproject.py`, `editor.py`; live probes against a working workspace, the last on scratch projects created and removed for the purpose.
 
 This is the behaviour `mm_push()`, `mm_sync()`, `mm_push_verify()`, `mm_sync_diagnose()`, `mm_file_get()`, `mm_pull()`, `mm_status()`, `mm_remove()`, `mm_share()` and `mm_collaborators()` are built on. Re-verify it when the client is upgraded: every rule below is a fact about someone else's release.
 
