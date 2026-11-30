@@ -71,7 +71,14 @@ mm_share("acme/field_2026", "field_tech_2", "writer")
 mm_share("acme/field_2026", "supervisor_1", "reader")
 ```
 
-Permissions: `"reader"`, `"writer"`, or `"owner"`.
+Permissions: `"reader"`, `"editor"` (servers at 2024.4.0 or later),
+`"writer"` or `"owner"`. The client exits 0 when a grant fails, so
+[`mm_share()`](https://www.newgraphenvironment.com/mm/reference/mm_share.md)
+reads the project’s collaborators back and errors unless the user holds
+the role asked or a higher one.
+[`mm_collaborators()`](https://www.newgraphenvironment.com/mm/reference/mm_collaborators.md)
+lists the grants made on the project itself, not roles a user holds
+through the workspace.
 
 ## Check sync status
 
@@ -87,6 +94,9 @@ mm_status("~/projects/field_2026")
 #> >>> Modified:
 #> M form_site.gpkg
 ```
+
+A status the client could not compute (a failed login, say) still exits
+0, so a report without its headings is an error.
 
 ## Sync
 
@@ -124,6 +134,12 @@ mm_pull("~/projects/field_2026")
 version <- mm_push("~/projects/field_2026")
 ```
 
+[`mm_pull()`](https://www.newgraphenvironment.com/mm/reference/mm_pull.md)
+errors unless the local copy ends at or above the version the server had
+when it started, with the client’s own success line and no failure
+logged; a pull left in the client’s unfinished state (a GeoPackage held
+open) says to close QGIS and pull again.
+
 [`mm_push()`](https://www.newgraphenvironment.com/mm/reference/mm_push.md)
 uploads one version. With more than 100 changes pending it pushes the
 first batch, returns that version, and warns how many remain;
@@ -142,6 +158,10 @@ mm_remove("acme/test_project", confirm = TRUE)
 #> ℹ Removing Mergin project: acme/test_project
 #> ✔ Mergin project removed: acme/test_project
 ```
+
+The removal counts only once the project is gone from the workspace’s
+project list: the client answers a missing project with a 404 and exit
+0.
 
 The local project directory is not touched.
 

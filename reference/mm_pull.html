@@ -63,6 +63,22 @@ mm_push() to avoid conflicts."><meta property="og:image" content="https://www.ne
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>Invisible character vector - the captured pull output.</p>
     </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>The CLI exits 0 when a pull fails, so the outcome is checked rather than
+read from the exit code. The server's version is read before the call, by
+the project's id as the client's own pull asks (a server that cannot be
+asked, or is behind the local copy, stops the pull before it starts), and
+after it:</p><ul><li><p>the CLI printed <code>Done</code> or <code>Project is up to date</code>, and no failure line;</p></li>
+<li><p>the client logged no failure for this call, and logged the pull finished
+at the new local version when the version moved;</p></li>
+<li><p>the local version is at least that server version;</p></li>
+<li><p>the client did not leave the project in its unfinished pull state (a
+GeoPackage held open while a pull had to write a conflicted copy). That
+pull still prints <code>Done</code> and moves the local version.</p></li>
+</ul><p>Any failure, including a non-zero exit, is an error carrying the CLI output
+and the client log lines this call wrote.</p>
+    </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>

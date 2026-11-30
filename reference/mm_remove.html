@@ -69,6 +69,11 @@ Default is <code>FALSE</code>, which errors with a reminder.</p></dd>
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>This is destructive - the project and all its data are removed from the
 server with no recovery. The local project directory is not touched.</p>
+<p>The CLI exits 0 when a removal fails (a missing project answers
+<code>HTTP Error: 404</code>), so the removal is checked: the CLI must print
+<code>Remote project removed</code> and no failure line, and <code><a href="mm_list.html">mm_list()</a></code> for the
+project's namespace must no longer list it. A listing that cannot be read
+is an error saying the removal is unverified.</p>
 <p>To prevent accidental deletion, you must explicitly pass <code>confirm = TRUE</code>.</p>
     </div>
 

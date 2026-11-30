@@ -1,5 +1,35 @@
 # Changelog
 
+## mm (development version)
+
+- Every `mergin` CLI call is now judged by its effect, not the exit
+  code, which is 0 on most failures
+  ([\#4](https://github.com/NewGraphEnvironment/mm/issues/4)).
+  [`mm_pull()`](https://www.newgraphenvironment.com/mm/reference/mm_pull.md)
+  checks the local version against the server’s, read before the call,
+  and refuses the client’s unfinished pull state;
+  [`mm_status()`](https://www.newgraphenvironment.com/mm/reference/mm_status.md)
+  needs the report’s headings;
+  [`mm_remove()`](https://www.newgraphenvironment.com/mm/reference/mm_remove.md)
+  needs the project gone from
+  [`mm_list()`](https://www.newgraphenvironment.com/mm/reference/mm_list.md);
+  [`mm_share()`](https://www.newgraphenvironment.com/mm/reference/mm_share.md)
+  reads the grant back. Each raises where it used to report success.
+- [`mm_share()`](https://www.newgraphenvironment.com/mm/reference/mm_share.md)
+  grants `"editor"` (servers at 2024.4.0 or later).
+- [`mm_collaborators()`](https://www.newgraphenvironment.com/mm/reference/mm_collaborators.md)
+  reads the access lists through the bundled helper, so a failed read is
+  an error rather than an empty table, and lists each user once at the
+  highest role held.
+  [`mm_pull()`](https://www.newgraphenvironment.com/mm/reference/mm_pull.md),
+  [`mm_remove()`](https://www.newgraphenvironment.com/mm/reference/mm_remove.md),
+  [`mm_share()`](https://www.newgraphenvironment.com/mm/reference/mm_share.md)
+  and
+  [`mm_collaborators()`](https://www.newgraphenvironment.com/mm/reference/mm_collaborators.md)
+  now need the helper’s Python, as push and sync already did.
+- The helper uses `MERGIN_URL`, as the CLI does, so its checks ask the
+  server the CLI acted on.
+
 ## mm 0.1.0
 
 First release: an R client for Mergin Maps. Create, download, pull, push

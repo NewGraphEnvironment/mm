@@ -9,6 +9,7 @@
 <url><loc>https://www.newgraphenvironment.com/mm/news/index.html</loc></url>
 <url><loc>https://www.newgraphenvironment.com/mm/reference/index.html</loc></url>
 <url><loc>https://www.newgraphenvironment.com/mm/reference/mm-package.html</loc></url>
+<url><loc>https://www.newgraphenvironment.com/mm/reference/mm_access_to_tibble.html</loc></url>
 <url><loc>https://www.newgraphenvironment.com/mm/reference/mm_as_posix.html</loc></url>
 <url><loc>https://www.newgraphenvironment.com/mm/reference/mm_bin.html</loc></url>
 <url><loc>https://www.newgraphenvironment.com/mm/reference/mm_changes_to_tibble.html</loc></url>
@@ -34,7 +35,6 @@
 <url><loc>https://www.newgraphenvironment.com/mm/reference/mm_local_changes.html</loc></url>
 <url><loc>https://www.newgraphenvironment.com/mm/reference/mm_local_version.html</loc></url>
 <url><loc>https://www.newgraphenvironment.com/mm/reference/mm_log.html</loc></url>
-<url><loc>https://www.newgraphenvironment.com/mm/reference/mm_parse_share.html</loc></url>
 <url><loc>https://www.newgraphenvironment.com/mm/reference/mm_parse_version.html</loc></url>
 <url><loc>https://www.newgraphenvironment.com/mm/reference/mm_project_files_local.html</loc></url>
 <url><loc>https://www.newgraphenvironment.com/mm/reference/mm_project_name.html</loc></url>

@@ -45,7 +45,7 @@ from the mergin-client CLI (see <code><a href="mm_bin.html">mm_bin()</a></code>)
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">mm_share</span><span class="op">(</span><span class="va">name</span>, <span class="va">user</span>, permissions <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"reader"</span>, <span class="st">"writer"</span>, <span class="st">"owner"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">mm_share</span><span class="op">(</span><span class="va">name</span>, <span class="va">user</span>, permissions <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"reader"</span>, <span class="st">"editor"</span>, <span class="st">"writer"</span>, <span class="st">"owner"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -57,16 +57,28 @@ from the mergin-client CLI (see <code><a href="mm_bin.html">mm_bin()</a></code>)
 
 
 <dt id="arg-user">user<a class="anchor" aria-label="anchor" href="#arg-user"></a></dt>
-<dd><p>Character. Mergin username to grant access to.</p></dd>
+<dd><p>Character. Mergin username to grant access to (not an email:
+the project's access lists hold usernames).</p></dd>
 
 
 <dt id="arg-permissions">permissions<a class="anchor" aria-label="anchor" href="#arg-permissions"></a></dt>
-<dd><p>Character. One of <code>"reader"</code>, <code>"writer"</code>, or <code>"owner"</code>.</p></dd>
+<dd><p>Character. One of <code>"reader"</code>, <code>"editor"</code>, <code>"writer"</code> or
+<code>"owner"</code>. <code>"editor"</code> needs a server at 2024.4.0 or later; an older one
+refuses it.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>Invisible character - the username that was granted access.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p><code>share-add</code> prints a failed login and exits 0, so the grant is read back
+with <code><a href="mm_collaborators.html">mm_collaborators()</a></code>: <code>user</code> must be listed with the role asked or a
+higher one (reader &lt; editor &lt; writer &lt; owner), compared without regard to
+case. A higher role already held stands, since <code>share-add</code> only adds, and
+raises a <code><a href="https://rdrr.io/r/base/warning.html" class="external-link">warning()</a></code>. Anything else is an error carrying the CLI output,
+including a grant that cannot be read back.</p>
     </div>
 
     <div class="section level2">

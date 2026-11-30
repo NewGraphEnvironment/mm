@@ -65,7 +65,12 @@ to preview what will be uploaded.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Note: a segfault on <code>mergin status</code> is a known issue after schema changes
+    <p>The CLI exits 0 when it cannot compute a status (a failed login, an
+invalid project directory, a server error), printing the failure in place
+of the report. So the report must carry its <code>### Server changes:</code> and
+<code>### Local changes:</code> headings, with no failure line above them; anything
+else is an error carrying the CLI output.</p>
+<p>Note: a segfault on <code>mergin status</code> is a known issue after schema changes
 (e.g., adding columns to a gpkg). If status segfaults, just call
 <code><a href="mm_pull.html">mm_pull()</a></code> then <code><a href="mm_push.html">mm_push()</a></code> directly.</p>
     </div>

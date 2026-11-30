@@ -23,6 +23,12 @@ Invisible character vector - the captured status output, line by line.
 
 ## Details
 
+The CLI exits 0 when it cannot compute a status (a failed login, an
+invalid project directory, a server error), printing the failure in
+place of the report. So the report must carry its `### Server changes:`
+and `### Local changes:` headings, with no failure line above them;
+anything else is an error carrying the CLI output.
+
 Note: a segfault on `mergin status` is a known issue after schema
 changes (e.g., adding columns to a gpkg). If status segfaults, just call
 [`mm_pull()`](https://www.newgraphenvironment.com/mm/reference/mm_pull.md)

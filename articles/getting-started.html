@@ -128,8 +128,13 @@ actionable instructions if neither is set.</p>
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/mm_share.html">mm_share</a></span><span class="op">(</span><span class="st">"acme/field_2026"</span>, <span class="st">"field_tech_1"</span>, <span class="st">"writer"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/mm_share.html">mm_share</a></span><span class="op">(</span><span class="st">"acme/field_2026"</span>, <span class="st">"field_tech_2"</span>, <span class="st">"writer"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/mm_share.html">mm_share</a></span><span class="op">(</span><span class="st">"acme/field_2026"</span>, <span class="st">"supervisor_1"</span>, <span class="st">"reader"</span><span class="op">)</span></span></code></pre></div>
-<p>Permissions: <code>"reader"</code>, <code>"writer"</code>, or
-<code>"owner"</code>.</p>
+<p>Permissions: <code>"reader"</code>, <code>"editor"</code> (servers at
+2024.4.0 or later), <code>"writer"</code> or <code>"owner"</code>. The
+client exits 0 when a grant fails, so <code><a href="../reference/mm_share.html">mm_share()</a></code> reads the
+project’s collaborators back and errors unless the user holds the role
+asked or a higher one. <code><a href="../reference/mm_collaborators.html">mm_collaborators()</a></code> lists the grants
+made on the project itself, not roles a user holds through the
+workspace.</p>
 </div>
 <div class="section level2">
 <h2 id="check-sync-status">Check sync status<a class="anchor" aria-label="anchor" href="#check-sync-status"></a>
@@ -143,6 +148,8 @@ actionable instructions if neither is set.</p>
 <span><span class="co">#&gt; + new_layer.gpkg</span></span>
 <span><span class="co">#&gt; &gt;&gt;&gt; Modified:</span></span>
 <span><span class="co">#&gt; M form_site.gpkg</span></span></code></pre></div>
+<p>A status the client could not compute (a failed login, say) still
+exits 0, so a report without its headings is an error.</p>
 </div>
 <div class="section level2">
 <h2 id="sync">Sync<a class="anchor" aria-label="anchor" href="#sync"></a>
@@ -172,6 +179,11 @@ and a conflicted copy a pull created raises a warning.</p>
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/mm_pull.html">mm_pull</a></span><span class="op">(</span><span class="st">"~/projects/field_2026"</span><span class="op">)</span></span>
 <span><span class="co"># ... review changes ...</span></span>
 <span><span class="va">version</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mm_push.html">mm_push</a></span><span class="op">(</span><span class="st">"~/projects/field_2026"</span><span class="op">)</span></span></code></pre></div>
+<p><code><a href="../reference/mm_pull.html">mm_pull()</a></code> errors unless the local copy ends at or above
+the version the server had when it started, with the client’s own
+success line and no failure logged; a pull left in the client’s
+unfinished state (a GeoPackage held open) says to close QGIS and pull
+again.</p>
 <p><code><a href="../reference/mm_push.html">mm_push()</a></code> uploads one version. With more than 100
 changes pending it pushes the first batch, returns that version, and
 warns how many remain; <code><a href="../reference/mm_sync.html">mm_sync()</a></code> uploads the rest. A push
@@ -186,6 +198,9 @@ explicit confirmation to prevent accidental deletion:</p>
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/mm_remove.html">mm_remove</a></span><span class="op">(</span><span class="st">"acme/test_project"</span>, confirm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ℹ Removing Mergin project: acme/test_project</span></span>
 <span><span class="co">#&gt; ✔ Mergin project removed: acme/test_project</span></span></code></pre></div>
+<p>The removal counts only once the project is gone from the workspace’s
+project list: the client answers a missing project with a 404 and exit
+0.</p>
 <p>The local project directory is not touched.</p>
 </div>
 <div class="section level2">

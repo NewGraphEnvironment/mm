@@ -36,6 +36,15 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="mm-development-version">mm (development version)<a class="anchor" aria-label="anchor" href="#mm-development-version"></a></h2>
+<ul><li>Every <code>mergin</code> CLI call is now judged by its effect, not the exit code, which is 0 on most failures (<a href="https://github.com/NewGraphEnvironment/mm/issues/4" class="external-link">#4</a>). <code><a href="../reference/mm_pull.html">mm_pull()</a></code> checks the local version against the server’s, read before the call, and refuses the client’s unfinished pull state; <code><a href="../reference/mm_status.html">mm_status()</a></code> needs the report’s headings; <code><a href="../reference/mm_remove.html">mm_remove()</a></code> needs the project gone from <code><a href="../reference/mm_list.html">mm_list()</a></code>; <code><a href="../reference/mm_share.html">mm_share()</a></code> reads the grant back. Each raises where it used to report success.</li>
+<li>
+<code><a href="../reference/mm_share.html">mm_share()</a></code> grants <code>"editor"</code> (servers at 2024.4.0 or later).</li>
+<li>
+<code><a href="../reference/mm_collaborators.html">mm_collaborators()</a></code> reads the access lists through the bundled helper, so a failed read is an error rather than an empty table, and lists each user once at the highest role held. <code><a href="../reference/mm_pull.html">mm_pull()</a></code>, <code><a href="../reference/mm_remove.html">mm_remove()</a></code>, <code><a href="../reference/mm_share.html">mm_share()</a></code> and <code><a href="../reference/mm_collaborators.html">mm_collaborators()</a></code> now need the helper’s Python, as push and sync already did.</li>
+<li>The helper uses <code>MERGIN_URL</code>, as the CLI does, so its checks ask the server the CLI acted on.</li>
+</ul></div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.1.0" id="mm-010">mm 0.1.0<a class="anchor" aria-label="anchor" href="#mm-010"></a></h2>
 <p>First release: an R client for Mergin Maps. Create, download, pull, push and sync a project; read its history, changesets and conflicts; list workspaces, projects, files and collaborators; fetch one file at a version without cloning; share and remove; check the Python stack with <code><a href="../reference/mm_healthcheck.html">mm_healthcheck()</a></code>. A create, download, push or sync is judged by its effect on disk or on the server, not by the client’s exit code (<a href="https://github.com/NewGraphEnvironment/mm/issues/1" class="external-link">#1</a>). See the <a href="https://www.newgraphenvironment.com/mm/reference/">reference</a> for every function.</p>
 <p>Since the first development version (<a href="https://github.com/NewGraphEnvironment/mm/issues/2" class="external-link">#2</a>):</p>
@@ -46,7 +55,8 @@
 <li>
 <code><a href="../reference/mm_local_version.html">mm_local_version()</a></code> is exported, and <code><a href="../reference/mm_workspace_usage.html">mm_workspace_usage()</a></code> is new: a workspace’s storage against its quota.</li>
 </ul></div>
-  </main></div>
+  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+    </nav></aside></div>
 
 
     <footer><div class="pkgdown-footer-left">
