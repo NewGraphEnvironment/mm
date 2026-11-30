@@ -38,6 +38,32 @@ def cmd_versions(args: argparse.Namespace) -> None:
     json.dump(versions, sys.stdout, default=str)
 
 
+def _server_version(client, path: str) -> dict:
+    """The server's current version of a local project, asked by its id.
+
+    The id comes from the client's own reading of the metadata. A pull on a
+    server with v2 pull asks by id too, so a project renamed on the server is
+    still found, and that pull repairs the local name; asked by the stored name
+    it would 404 and the copy could never be pulled again. Metadata from a
+    client before February 2023 has no id and is asked by name.
+    """
+    from mergin.common import ClientError
+    from mergin.merginproject import MerginProject
+
+    mp = MerginProject(path)
+    try:
+        key = mp.project_id()
+    except ClientError:
+        key = mp.project_full_name()
+    info = client.project_info(key)
+    return {"version": info.get("version"), "asked": key}
+
+
+def cmd_server_version(args: argparse.Namespace) -> None:
+    """Emit the server's current version of a local project as JSON."""
+    json.dump(_server_version(build_client(), args.path), sys.stdout)
+
+
 def cmd_local_changes(args: argparse.Namespace) -> None:
     """Emit a local project's pending changes as JSON, raw and as `sync` sees them.
 
@@ -485,6 +511,12 @@ def main() -> None:
     )
     p_lc.add_argument("--path", required=True)
     p_lc.set_defaults(func=cmd_local_changes)
+
+    p_sv = sub.add_parser(
+        "server-version", help="Server's current version of a local project"
+    )
+    p_sv.add_argument("--path", required=True)
+    p_sv.set_defaults(func=cmd_server_version)
 
     p_c = sub.add_parser("changeset", help="Per-file changes at a version")
     p_c.add_argument("--project", required=True)

@@ -19,8 +19,10 @@ Fetch updates from the Mergin Maps server for a local project. Wraps
 }
 \details{
 The CLI exits 0 when a pull fails, so the outcome is checked rather than
-read from the exit code. The server's version is read before the call (a
-server that cannot be asked stops the pull before it starts), and after it:
+read from the exit code. The server's version is read before the call, by
+the project's id as the client's own pull asks (a server that cannot be
+asked, or is behind the local copy, stops the pull before it starts), and
+after it:
 \itemize{
 \item the CLI printed \code{Done} or \verb{Project is up to date}, and no failure line;
 \item the client logged no failure for this call, and logged the pull finished

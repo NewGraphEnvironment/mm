@@ -132,9 +132,9 @@ Decided in the plan as mechanism; plan approved by the owner 2026-11-29.
 - [x] Edit #4's body: `## Plan` / `## Decisions` from this plan, incl. the share-add exit-1 correction
 
 ## Validation
-- [ ] `devtools::test()` passes (with `NOT_CRAN=true` for any single-file rerun)
+- [x] `devtools::test()` passes (with `NOT_CRAN=true` for any single-file rerun)
 - [ ] `/code-check branch` clean (three-round floor)
-- [ ] Restore-the-bug: each new verdict's test goes red with the check removed
+- [x] Restore-the-bug: each new verdict's test goes red with the check removed
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive`, then `/gh-pr-push` with `Bump: minor`
 

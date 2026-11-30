@@ -47,6 +47,13 @@ A second scratch project in the owned workspace, downloaded twice (A, B), on thi
 - `mm_share(<own login>, "reader")` (the only login granted, so nobody gained access): passed, and `mm_collaborators()` then listed that login as `reader`, matching `mergin share`. So a share-add grant does appear in the lists the check reads.
 - `mm_remove()`: passed; a second `mm_remove()` of the same name errored with the CLI's 404 output; the project was no longer listed.
 
+## Restore-the-bug table (2026-11-29, in a separate worktree at 74d496f)
+
+Each check removed alone, its test file run (`NOT_CRAN=true`); every row went red with no skips:
+pull success line, unfinished state, version against the server, finished log line, server behind, server unreadable; status headings; remove success+failure line (as a pair), listing, unverifiable listing; share rank, higher-role warning, case-insensitive match, unverifiable grant; collaborators one row per user; one-slash names; helper `MERGIN_URL`.
+
+Not mutated alone: the failure-line regex in `mm_pull()` and above `mm_status()`'s headings. Every failure the client produces also lacks the success line or the headings, so those two checks are defence in depth with no scenario of their own; the remove pair is mutated together for the same reason.
+
 ## Errors Encountered
 
 | Error | Resolution |

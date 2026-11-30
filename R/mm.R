@@ -261,8 +261,10 @@ mm_status <- function(path) {
 #' [mm_push()] to avoid conflicts.
 #'
 #' The CLI exits 0 when a pull fails, so the outcome is checked rather than
-#' read from the exit code. The server's version is read before the call (a
-#' server that cannot be asked stops the pull before it starts), and after it:
+#' read from the exit code. The server's version is read before the call, by
+#' the project's id as the client's own pull asks (a server that cannot be
+#' asked, or is behind the local copy, stops the pull before it starts), and
+#' after it:
 #' * the CLI printed `Done` or `Project is up to date`, and no failure line;
 #' * the client logged no failure for this call, and logged the pull finished
 #'   at the new local version when the version moved;
@@ -297,24 +299,28 @@ mm_pull <- function(path) {
   mm_check_auth()
   mergin_bin <- mm_bin()
 
-  project <- mm_project_name(path)
-  pre_num <- mm_version_num(mm_local_version(path))
+  pre_local <- mm_local_version(path)
+  pre_num <- mm_version_num(pre_local)
+  # Asked by the project's id, as the client's own pull asks, so a project
+  # renamed on the server is found and the pull can repair the local name.
   server <- tryCatch(
-    mm_server_state(project, since = max(pre_num, 1L, na.rm = TRUE)),
+    mm_py_json(c("server-version", "--path", path),
+               paste("the server's version of", path)),
     error = function(e) e
   )
-  if (inherits(server, "error")) {
-    stop("mm_pull(): the server's version of ", project, " could not be ",
-         "read, so nothing was pulled.\n", conditionMessage(server),
+  server_num <- if (inherits(server, "error")) NA_integer_ else
+    mm_version_num(as.character(server$version %||% NA_character_))
+  if (is.na(server_num)) {
+    stop("mm_pull(): the server's version of the project could not be read, ",
+         "so nothing was pulled.",
+         if (inherits(server, "error")) paste0("\n", conditionMessage(server)),
          call. = FALSE)
   }
-  # Versions are listed from the local one on, so none means the server is
-  # behind the local metadata.
-  if (is.na(server$num)) {
-    stop("mm_pull(): the server lists no version of ", project, " at or ",
-         "after the local ", mm_local_version(path), ": the project was ",
-         "replaced on the server or the local .mergin/ is stale. Nothing was ",
-         "pulled.", call. = FALSE)
+  server_version <- paste0("v", server_num)
+  if (!is.na(pre_num) && server_num < pre_num) {
+    stop("mm_pull(): the server is at ", server_version, ", behind the local ",
+         pre_local, ": the project was replaced on the server or the local ",
+         ".mergin/ is stale. Nothing was pulled.", call. = FALSE)
   }
   log_path <- fs::path(path, ".mergin", "client-log.txt")
   n_log_pre <- mm_log_length(log_path)
@@ -348,9 +354,9 @@ mm_pull <- function(path) {
   }
   post_local <- mm_local_version(path)
   post_num <- mm_version_num(post_local)
-  if (is.na(post_num) || post_num < server$num) {
+  if (is.na(post_num) || post_num < server_num) {
     stop("mm_pull(): the local copy is at ", post_local, " but the server was ",
-         "at ", server$version, " before the pull; the pull did not take ",
+         "at ", server_version, " before the pull; the pull did not take ",
          "effect.", shown, call. = FALSE)
   }
   # The client writes mergin.json after applying a pull and logs "pull
