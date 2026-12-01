@@ -1,3 +1,9 @@
+# mm (development version)
+
+* The package description and the README now say that every `mergin` CLI
+  call is judged by its effect, as it has been since 0.2.0, and that
+  collaborators are read through the bundled helper (#10).
+
 # mm 0.2.0
 
 * Every `mergin` CLI call is now judged by its effect, not the exit code,

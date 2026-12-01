@@ -6,3 +6,11 @@
 - Created branch `10-say-in-description-and-the-readme-that-e` off origin/main
 - Scaffolded PWF baseline from issue #10 with approved phases
 - Next: start Phase 1
+
+## Phase 1, 2026-12-01
+
+- Completed: reworded the DESCRIPTION Description and the README opening to say every call to the client is judged by its effect, and that collaborators are read through the bundled helper; NEWS bullet under a new development heading.
+- The README says the helper part as its own sentence ("not from the client's printed output"), so the colon still leads into the sync example it explains.
+- The grep found one more copy, `man/mm-package.Rd`, which roxygen builds from DESCRIPTION: regenerated with `devtools::document()`.
+- `read.dcf()` parses the new Description; `pkgdown::check_pkgdown()` reports no problems.
+- Next: `/code-check branch`, tests, then archive and PR.

@@ -14,9 +14,10 @@ Description: Moves data between R and 'Mergin Maps', an app for
     version's changeset, including which client pushed it, list
     workspaces, projects and files, and read one file at a given version
     without downloading the project. Wraps the 'mergin' command-line
-    client and its 'Python' library, and judges a create, download, push
-    or sync by its effect on disk or on the server rather than by the
-    client's exit code. Under active development.
+    client and its 'Python' library, and judges every call to the client
+    by its effect on disk or on the server rather than by its exit code,
+    reading collaborators through a bundled 'Python' helper. Under active
+    development.
 License: MIT + file LICENSE
 URL: https://github.com/NewGraphEnvironment/mm,
     https://www.newgraphenvironment.com/mm/

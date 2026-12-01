@@ -17,10 +17,10 @@ Plan approved by the owner, 2026-12-01.
 
 ## Phase 1: Reword DESCRIPTION and README together
 
-- [ ] `DESCRIPTION` Description: replace "and judges a create, download, push or sync by its effect on disk or on the server rather than by the client's exit code" with wording close to: "and judges every call to the client by its effect on disk or on the server rather than by its exit code, reading collaborators through a bundled 'Python' helper."
-- [ ] `README.md` opening (line 13-15): replace "so mm judges a create, download, push or sync by what it left on disk or on the server" with wording close to: "so mm judges every call it makes to the client by what it left on disk or on the server, and reads collaborators through a bundled Python helper". Keep the closing clause "a sync that did not land is an error, not a green line."
-- [ ] `NEWS.md`: new `# mm (development version)` heading with one bullet: the description and README now say every CLI call is judged by its effect (#10).
-- [ ] Grep shipped text (`DESCRIPTION`, `README.md`, `vignettes/`, `R/` roxygen, `man/`) for any remaining "create, download, push or sync" outside the historical NEWS entries.
+- [x] `DESCRIPTION` Description: replace "and judges a create, download, push or sync by its effect on disk or on the server rather than by the client's exit code" with wording close to: "and judges every call to the client by its effect on disk or on the server rather than by its exit code, reading collaborators through a bundled 'Python' helper."
+- [x] `README.md` opening (line 13-15): replace "so mm judges a create, download, push or sync by what it left on disk or on the server" with wording close to: "so mm judges every call it makes to the client by what it left on disk or on the server, and reads collaborators through a bundled Python helper". Keep the closing clause "a sync that did not land is an error, not a green line."
+- [x] `NEWS.md`: new `# mm (development version)` heading with one bullet: the description and README now say every CLI call is judged by its effect (#10).
+- [x] Grep shipped text (`DESCRIPTION`, `README.md`, `vignettes/`, `R/` roxygen, `man/`) for any remaining "create, download, push or sync" outside the historical NEWS entries.
 
 ## Phase 2: Review and ship
 

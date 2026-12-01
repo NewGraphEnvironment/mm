@@ -11,8 +11,9 @@ collecting data in the field on phones and tablets. A script can sync a project,
 which version changed what and whether it came from the mobile app, the QGIS plugin
 or another script, and read one file as it stood at a given version without downloading the
 whole project. The `mergin` command-line client exits 0 when several operations
-fail, so mm judges a create, download, push or sync by what it left on disk or on
-the server: a sync that did not land is an error, not a green line.
+fail, so mm judges every call it makes to the client by what it left on disk or on
+the server: a sync that did not land is an error, not a green line. Collaborators
+are read through a bundled Python helper, not from the client's printed output.
 
 ## Installation
 
