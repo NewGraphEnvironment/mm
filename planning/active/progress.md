@@ -14,3 +14,4 @@
 - The grep found one more copy, `man/mm-package.Rd`, which roxygen builds from DESCRIPTION: regenerated with `devtools::document()`.
 - `read.dcf()` parses the new Description; `pkgdown::check_pkgdown()` reports no problems.
 - Next: `/code-check branch`, tests, then archive and PR.
+- Code-check round 1: one finding, real. `mm_status()` changes nothing and is judged by its report's headings, so "every call judged by its effect on disk or on the server" was false for it. Reworded all three texts to name the status exception; dropped the README's "not from the client's printed output", which sharpened the false contrast.

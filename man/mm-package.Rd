@@ -8,7 +8,7 @@
 \description{
 \if{html}{\figure{logo.png}{options: style='float: right' alt='logo' width='120'}}
 
-Moves data between R and 'Mergin Maps', an app for collecting data in the field on phones and tablets: create, download, pull, push and sync a project, read its version history and each version's changeset, including which client pushed it, list workspaces, projects and files, and read one file at a given version without downloading the project. Wraps the 'mergin' command-line client and its 'Python' library, and judges every call to the client by its effect on disk or on the server rather than by its exit code, reading collaborators through a bundled 'Python' helper. Under active development.
+Moves data between R and 'Mergin Maps', an app for collecting data in the field on phones and tablets: create, download, pull, push and sync a project, read its version history and each version's changeset, including which client pushed it, list workspaces, projects and files, and read one file at a given version without downloading the project. Wraps the 'mergin' command-line client and its 'Python' library, and never takes the client's exit code as the verdict: each call is judged by its effect on disk or on the server, or, for a status, by the headings of the report the client printed. Collaborators are read through a bundled 'Python' helper. Under active development.
 }
 \seealso{
 Useful links:
