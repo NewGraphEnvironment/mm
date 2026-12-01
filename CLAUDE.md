@@ -1028,16 +1028,16 @@ Traps in R: the language and base/utils behaviour, package internals (`R CMD bui
 *Index only: each rule's heading and first sentence. The full text is soul's `conventions/code-check-r.md`; read it before writing or reviewing code in its area. `/code-check` loads it in full.*
 
 ### Read-back shape must match write-back shape
-A script that reads a file, transforms it, and writes it **back to the same path** is idempotent only if the reader accepts the shape the writer produces.
+A script that reads a file and writes it **back to the same path** is idempotent only if the reader accepts what the writer produces.
 
 ### Moving prose into a code chunk hides it from tools that scan the document
-- Tools that scan an R Markdown document for prose — citation detection, cross-references, spell-check, word counts — skip code chunks.
+- Tools that scan an R Markdown document for prose (citations, cross-references, spell-check, word counts) skip code chunks.
 
 ### `fs::dir_ls(glob = )` matches the FULL path, so a bare filename pattern matches nothing
-Give `fs::dir_ls()` an anchored `regexp =`, never a `glob =`: a glob is matched against the whole path, and its `[...]` classes are escaped.
+Give `fs::dir_ls()` an anchored `regexp =`, never a `glob =`: a glob matches the whole path, with `[...]` classes escaped.
 
 ### `glue()` trims common leading whitespace
-- `glue::glue()` strips the common indentation of its input, so a template whose output must preserve exact indentation (XML, YAML, Makefiles, Python) comes out subtly wrong — valid-looking, wrongly indented.
+- `glue::glue()` strips the common indentation of its input, so a template whose output must keep exact indentation (XML, YAML, Makefiles, Python) comes out valid-looking and wrongly indented.
 
 ### A `glue()` named argument shadows caller variables in the arguments after it
 Compute each value before the call and pass the result.
@@ -1052,10 +1052,10 @@ Compute each value before the call and pass the result.
 Read an HTTP status from `curl::curl_fetch_disk()`'s `status_code`, never from `download.file()` messages.
 
 ### A URL handed to a reader goes through R's 60 s connection timeout
-Download a large remote file to a `tempfile()` with httr2 or curl and read the copy, never `jsonlite::fromJSON(url)`, `readRDS(url(u))` or `read.csv(u)`.
+Download a large remote file to a `tempfile()` with httr2 or curl and read the copy, never `jsonlite::fromJSON(url)`, `readRDS(url(u))`, `read.csv(u)`.
 
 ### A raw-accept `gh::gh()` result is bytes, and a GraphQL failure arrives with HTTP 200
-Read a raw-accept `gh::gh()` result with `rawToChar(unclass(x))`, and stop on a non-NULL `$errors` after `gh::gh_gql()`.
+Read a raw-accept `gh::gh()` result with `rawToChar(unclass(x))`, and stop on non-NULL `$errors` after `gh::gh_gql()`.
 
 ### `on.exit()` at a script's top level never fires
 - `on.exit()` registers a handler on the *current frame*.
@@ -1064,7 +1064,7 @@ Read a raw-accept `gh::gh()` result with `rawToChar(unclass(x))`, and stop on a 
 - `requireNamespace("pkg")` succeeds whenever **any** version is installed.
 
 ### `lintr` also resolves against the installed package, not the source tree
-For a `no visible binding` lint on a constant added on this branch, check `exists(name, asNamespace(pkg))`, then lint against a scratch install, not a reinstall over the shared library.
+For a `no visible binding` lint on a constant added on this branch, check `exists(name, asNamespace(pkg))`, then lint against a scratch install, not over the shared library.
 
 ### Regenerated binaries churn git even when nothing changed
 - Formats that embed a creation timestamp or other run-varying metadata produce a different file on every rebuild.
@@ -1073,7 +1073,7 @@ For a `no visible binding` lint on a constant added on this branch, check `exist
 `expect_snapshot()` **skips on CRAN**, and `testthat` treats a non-interactive run as CRAN by default.
 
 ### testthat counts an uncaught error under `error`, not `failed`
-Count `r$failed > 0 | r$error` over `r <- as.data.frame(testthat::test_file(f))`, never `failed` alone, and skips from a `ProgressReporter`'s `n_skip`, not the frame.
+Count `r$failed > 0 | r$error` over `r <- as.data.frame(testthat::test_file(f))`, never `failed` alone, and skips from `ProgressReporter`'s `n_skip`.
 
 ### A `skip_if_not()` skips only its own `test_that()` block
 Before blaming a failure, or its absence, on a skip, find the `test_that()` block the skip sits in.
@@ -1094,7 +1094,7 @@ Chunk labels must be unique **within a document**.
 - Internal coordination directories (`comms/`, `research/`, `planning/`, `dev/`) land in the tarball and so in the library of anyone installing from GitHub.
 
 ### `R CMD build` ships the `.git` FILE when you build from a worktree
-A package built from a `git worktree` ships `.git` (a file holding the developer's absolute path); list `^\.git$` in `.Rbuildignore`.
+A package built from a `git worktree` ships `.git` (a file holding an absolute path); list `^\.git$` in `.Rbuildignore`.
 
 ### Shiny serves a dependency's whole `src`
 Give an `htmlDependency` a `src` holding only its files: Shiny ignores `all_files`.
@@ -1106,7 +1106,7 @@ Give an `htmlDependency` a `src` holding only its files: Shiny ignores `all_file
 - Avoid `names`, `length`, `data`, `c`, `t`, `T`, `F`, etc. as formal argument names.
 
 ### Cross-function consistency for label/string normalization
-- When two functions in the same package both decide whether a string is a "system value" (or any normalized form), they MUST use the same comparison.
+- When two functions in a package both decide whether a string is a "system value" (or any normalized form), they MUST use the same comparison.
 
 ### `$` on a list partial-matches, so a longer sibling key answers for a missing one
 - `x$foo` on a list returns `x$foo_bar` when `foo` is absent and `foo_bar` is the only key with that prefix.
@@ -1121,7 +1121,7 @@ Write native types from R and cast once in SQL.
 - arrow's dplyr backend errors on grouped `slice_max`/`slice_min` (`arrow_not_supported("Slicing grouped data")`).
 
 ### as.POSIXct on a Date pins UTC midnight; on a character it uses the machine zone
-Construct instants explicitly: a `Date` always becomes UTC midnight whatever `tz =` says, and a character with no zone is read in the machine's zone, so pass `tz =` at parse time.
+Construct instants explicitly: a `Date` becomes UTC midnight whatever `tz =` says, and a character with no zone is read in the machine's zone, so pass `tz =` at parse time.
 
 ### as.POSIXct on character infers ONE format for the whole vector
 - `as.POSIXct(x)` on a character vector picks one format, the first that parses **every** element, and `strptime` **ignores trailing characters**.
@@ -1130,7 +1130,7 @@ Construct instants explicitly: a `Date` always becomes UTC midnight whatever `tz
 - roxygen2 attaches a block to **whatever object follows it**.
 
 ### open_dataset(unify_schemas = TRUE) requires aligned types
-- Cross-prefix/file schema unification only merges what types allow: `timestamp[us, tz=UTC]` will not merge with naked `timestamp[us]`.
+- Schema unification across files only merges what types allow: `timestamp[us, tz=UTC]` will not merge with naked `timestamp[us]`.
 
 ### duckdb larger-than-memory dedup: shard the work — settings won't save you
 - duckdb's **window operator** (QUALIFY row_number ...) does not spill enough to survive big partitions (OOM'd an 8 GB limit on a ~124M-row input).
@@ -1139,7 +1139,7 @@ Construct instants explicitly: a `Date` always becomes UTC midnight whatever `tz
 - `nzchar(NA)` returns `TRUE`, so the natural "is this cell filled in" test — `all(nzchar(trimws(x)))` — waves through a column full of `NA`.
 
 ### A `for` loop that builds `aes()` captures the loop variable lazily
-`aes()` quotes its arguments, so `aes(fill = lab[i])` is not evaluated until the plot is drawn — by which time `i` holds its **last** value.
+`aes()` quotes its arguments, so `aes(fill = lab[i])` is not evaluated until the plot is drawn, when `i` holds its **last** value.
 
 ### ggplot2 legends and labels: a key for an unused factor level, and ggrepel labels that must avoid each other
 Keep `drop = FALSE` on the scale and give the layer a named `show.legend` that also sets `FALSE` for each other legend.
@@ -1163,7 +1163,7 @@ SQLite creates a database on connect.
 - `readr::read_csv()` defaults to **`trim_ws = TRUE`** and silently strips leading and trailing whitespace.
 
 ### readr crashes R on a byte its declared encoding does not define
-Before a `readr` read with a single-byte `locale(encoding = )`, refuse a file holding a byte that encoding leaves undefined.
+Before a `readr` read with a single-byte `locale(encoding = )`, refuse a file holding a byte it leaves undefined.
 
 ### `R CMD check` rejects a filename containing a space
 - "checking for portable file names" fails on any file in the built package whose name has a space.
@@ -1172,7 +1172,7 @@ Before a `readr` read with a single-byte `locale(encoding = )`, refuse a file ho
 Sort with `method = "radix"` wherever the order builds a canonical string.
 
 ### A library call that dispatches on a global option is not a pure function
-A function whose *units* or *algorithm* are chosen by a session-wide setting behaves differently depending on what the caller did before reaching your code.
+A function whose *units* or *algorithm* a session-wide setting chooses behaves differently by what the caller did before reaching it.
 
 ### `identical(-0, 0)` is TRUE in R, and the two still digest differently
 A hash over R's serialized bytes, as `digest::digest()` takes by default, separates positive and negative zero.
@@ -1202,16 +1202,16 @@ A ~600-character free-text field in a `kable` cell wedged `pagedown::chrome_prin
 Serve a page chromote must load from a separate process, and never `throw` inside a paged.js hook.
 
 ### `pagedown::chrome_print()` in a test leaves Chrome's scratch directories in `$TMPDIR`
-Run it under `withr::with_envvar(c(TMPDIR = tempdir()))`: on Linux R CMD check reports the leftover `com.google.Chrome.*` directories as detritus.
+Run it under `withr::with_envvar(c(TMPDIR = tempdir()))`: on Linux R CMD check reports the leftover `com.google.Chrome.*` directories.
 
 ### `kable()` with no `format` writes a pipe table, and `kable_styling()` rebuilds it without `table.attr`
-Pass `format = "html"` to `knitr::kable()` whenever its `table.attr` must reach the page through `kableExtra::kable_styling()`, and leave `label` at its default.
+Pass `format = "html"` to `knitr::kable()` when its `table.attr` must survive `kableExtra::kable_styling()`, and leave `label` at its default.
 
 ### `stats::aggregate()` has three separate silent behaviours, and each fails in a different direction
 All three measured on R 4.5, all three met inside one 800-line script (drift#67).
 
 ### `stats::mad()` is already scaled to an SD
-Use `stats::mad(x)` itself as the robust SD: its default `constant = 1.4826` already scales it, so multiplying by 1.4826 again inflates it by half.
+Use `stats::mad(x)` itself as the robust SD: its default `constant = 1.4826` already scales it, so multiplying again inflates it.
 
 ### A design matrix does not hold everything a formula says
 Refuse an `offset()` or `|` your design matrix loses (`attr(terms(f), "offset")`, `all.names(f)`), and say what `predict()` re-evaluates.
@@ -1220,10 +1220,10 @@ Refuse an `offset()` or `|` your design matrix loses (`attr(terms(f), "offset")`
 A guard that scans function bodies for a forbidden literal is blind to that literal in a **signature**.
 
 ### `deparse()` re-encodes non-ASCII, so it answers about itself rather than the file
-Scan R source for non-ASCII with `tools:::.check_package_ASCII_code()`, as `R CMD check` does, never through `parse()` and `deparse()`.
+Scan R source for non-ASCII with `tools:::.check_package_ASCII_code()`, as `R CMD check` does, never `parse()` and `deparse()`.
 
 ### `package_version()` errors on a pre-release version string
-`package_version("3.9.0beta1")` raises rather than returning `NA`, so strip a pre-release suffix before asserting a version floor.
+`package_version("3.9.0beta1")` raises rather than returning `NA`: strip a pre-release suffix before asserting a version floor.
 
 ### `chk::chk_whole_number()` passes `Inf` and near-whole doubles
 Round the value after `chk::chk_whole_number()`, before arithmetic, and refuse non-finite values separately.
@@ -1232,7 +1232,7 @@ Round the value after `chk::chk_whole_number()`, before arithmetic, and refuse n
 A `warning =` handler is not a filter: it replaces the whole expression.
 
 ### Do not abort inside a handler for a warning raised from C++; note it and abort after the call returns
-Record a flag in the `withCallingHandlers()` handler, `invokeRestart("muffleWarning")`, and raise once the call has returned.
+Record a flag in the `withCallingHandlers()` handler, `invokeRestart("muffleWarning")`, and raise after the call returns.
 
 ### `match()` treats NA as a matchable VALUE, so two unknowns join to each other
 `match(NA, c("1", NA))` is **2**.
@@ -1247,13 +1247,13 @@ Install a pure-R package with `R CMD INSTALL <checkout>` when `pak::pak()` repor
 The string round trip is the bug.
 
 ### `expect_false(identical(x, y))` cannot fail when the two are different types
-`identical()` is type-strict, so it is already `FALSE` for any pair that differs in storage mode — and an assertion that the defect would make *true* then cannot fire.
+`identical()` is type-strict, so it is already `FALSE` for any pair that differs in storage mode, and an assertion the defect would make *true* cannot fire.
 
 ### `unlist()` prefixes a `split()` group's name, so reassembling by name silently yields all-NA
 Putting per-group results back in input order by naming them looks right and returns nothing:
 
 ### `tolerance` in testthat is RELATIVE, so it pins a published figure far more loosely than it looks
-`expect_equal(x, 12.529, tolerance = 2e-2)` accepts anything within **two percent** — so a figure published to three decimals survives drifting to `12.629`.
+`expect_equal(x, 12.529, tolerance = 2e-2)` accepts anything within **two percent**, so a figure published to three decimals survives drifting to `12.629`.
 
 ### `cli` reads `{.name}` as a STYLE, not a variable, and a fold can swallow an interpolation
 Three ways a `cli` message misleads: two lose a value, one runs code.
@@ -1298,7 +1298,7 @@ Compare where the literal is parsed, or compare IEEE 754 bytes, never through `a
 Run a copy of the script for anything long-running, or leave the file alone until the run exits.
 
 ### A range total taken as the difference of two large running totals loses the small ranges
-Sum a range directly (segment tree, per-range `sum()`, or grouped sums) rather than as `cumsum[hi] - cumsum[lo]` when ranges are small relative to the running total.
+Sum a range directly (per-range `sum()` or grouped sums), not as `cumsum[hi] - cumsum[lo]`, when ranges are small against the running total.
 
 ### A `pkg::` call in a test passes `devtools::test()` and fails `R CMD check` if `pkg` is undeclared
 List every package a test reaches with `::` in `DESCRIPTION`, and run `tools:::.check_packages_used_in_tests` on the source tree before pushing.
@@ -1307,7 +1307,7 @@ List every package a test reaches with `::` in `DESCRIPTION`, and run `tools:::.
 Inject a local value into a data-masked verb with `!!x` or `.env$x`, never a bare `x`.
 
 ### `earthdatalogin`'s search and download calls overwrite the netrc when they find no Earthdata entry
-Search NASA's CMR and download with `curl` given the netrc directly, or check `earthdatalogin:::has_edl_netrc()` yourself first.
+Search NASA's CMR and download with `curl` given the netrc, or check `earthdatalogin:::has_edl_netrc()` first.
 
 ### A fetcher's test helper must make the network fail, not just mock the reader
 Where a test mocks a downloader's reader, mock its search and download functions to `stop()` too.
@@ -1316,7 +1316,7 @@ Where a test mocks a downloader's reader, mock its search and download functions
 Assign inside the call, `expect_message(h <- f(x), "msg")`, never `h <- expect_message(f(x), "msg")`.
 
 ### `c()` dispatches on its first argument, so `c(NULL, <Date>)` is a plain number
-Put a Date first when `c()` combines an optional piece with Dates: `c(NULL, <Date>)` takes the default method and returns a bare day count.
+Put a Date first when `c()` combines an optional piece with Dates: `c(NULL, <Date>)` returns a bare day count.
 
 ### `bind_rows()` of all-`NULL` is a 0 x 0 tibble, and a typed template must take its types from the rows' source
 Bind per-group results under a zero-row template so an all-dropped result keeps its columns.
@@ -1349,19 +1349,19 @@ Read a TSV you wrote unquoted with `quote = "", na.strings = character(), commen
 Run `LOAD icu` on the connection before any query that needs it, or use a function that needs no extension.
 
 ### duckdb refuses a parent delete in the transaction that deleted its children
-Delete rows a foreign key still points at as separate autocommit statements, children first, never inside one `DBI::dbWithTransaction()`.
+Delete rows a foreign key still points at as separate autocommit statements, children first, never in one `DBI::dbWithTransaction()`.
 
 ### `fs::path()` collapses the `//` after a URL scheme, so it cannot build URLs
 Join a URL with `paste(base, key, sep = "/")` or `file.path()`, never `fs::path()`.
 
 ### R's default curl user-agent fails on canada.ca, and the error names HTTP/2, not the agent
-Set a user-agent on every R fetch of a `canada.ca` page, because R's default fails there with an HTTP/2 error that never mentions the agent.
+Set a user-agent on every R fetch of a `canada.ca` page: R's default fails with an HTTP/2 error that never mentions the agent.
 
 ### `utils::URLencode()` returns its input unchanged once it holds any `%xx`
 Encode a URL's raw-unsafe characters with an encoder of your own: `URLencode()` does nothing to a partly encoded string.
 
 ### `curl`'s `timeout` handle option drops the fraction of a second
-Pass `timeout_ms = round(seconds * 1000)` to `curl::new_handle()`, not `timeout = seconds`, whenever the limit can be fractional.
+Pass `timeout_ms = round(seconds * 1000)` to `curl::new_handle()`, not `timeout = seconds`, when the limit can be fractional.
 
 ### `climr::downscale()` returns its reference-period row even with `return_refperiod = FALSE`
 Keep only the observed series (`DATASET == "<obs_ts_dataset>"`, four-digit `PERIOD`) before averaging climr output over years.
@@ -1379,7 +1379,7 @@ Run the old-dependency side of a before/after comparison from a `git worktree` o
 Record the condition in the handler (`hit <<- TRUE`) and raise after `tryCatch()` returns.
 
 ### `fs::file_move()` onto an existing directory nests the source inside it
-Move a directory into place with `base::file.rename()` and check its return value, which is FALSE where the target is a non-empty directory, a symlink or a file.
+Move a directory into place with `base::file.rename()` and check its return value, FALSE for a non-empty directory, a symlink or a file target.
 
 ### `normalizePath()` renames through a symlink and returns a missing path as it was
 Make a path absolute with `file.path(normalizePath(dirname(x), mustWork = TRUE), basename(x))`, which keeps its name.
@@ -1400,13 +1400,13 @@ Sum the bytes as doubles (`sum(as.numeric(raw[i + 1:4]) * 256^(0:3))`) to read a
 Keep every `$ref` alone in a draft-07 schema tested with jsonvalidate and read by pystac.
 
 ### `load_all()` runs every `.R` file at the top of a package's `data/` as a data script
-Keep helper and ad hoc scripts out of `data/`, which pkgload treats as package data, so `load_all()` sources any `data/*.R` it finds there.
+Keep helper and ad hoc scripts out of `data/`: `load_all()` sources any `data/*.R` it finds there as package data.
 
 ### `ifelse()` with an all-NA test returns a logical vector, whatever `yes` and `no` are
-Resolve NA before an `ifelse()` whose result must keep a type (`blocked <- !is.na(blocked) & blocked`), or use `dplyr::if_else(..., missing = )`.
+Resolve NA before an `ifelse()` whose result must keep a type (`!is.na(x) & x`), or use `dplyr::if_else(..., missing = )`.
 
 ### `sub()` takes one replacement, not one per element
-Paste a per-element suffix on instead (`paste0(sub("]$", "", x), suffix)`): a `replacement` longer than one is used as its first element, with only a warning.
+Paste a per-element suffix on instead (`paste0(sub("]$", "", x), suffix)`): a `replacement` longer than one uses its first element, with only a warning.
 
 ### `officer::body_replace_all_text()` misses a phrase that spans Word runs
 Replace whole paragraphs, not phrases inside them: officer matches within one text run, and Word splits a paragraph into runs wherever formatting changes.
@@ -1421,7 +1421,7 @@ Keep the pair only if both files' mtime and size held across the copy.
 Write a JSON object with an empty key as text, not through `toJSON()`.
 
 ### Probing a TMB objective can break `vcov()` on the fit
-Compute `vcov()` and `SE()` before probing a TMB objective, or save and restore `env$last.par.best` and `env$value.best` around the probe.
+Compute `vcov()` and `SE()` before probing a TMB objective, or save and restore `env$last.par.best` and `env$value.best`.
 
 ### Numeric routines that err at their edge, and `round()`
 `besselI(x, nu, expon.scaled = TRUE)` returns 0 with no warning for large `x`.
@@ -1435,13 +1435,13 @@ Tool-level traps in bash, sed, git and `gh`, and in the host toolchain those com
 *Index only: each rule's heading and first sentence. The full text is soul's `conventions/code-check-shell.md`; read it before writing or reviewing code in its area. `/code-check` loads it in full.*
 
 ### `git diff a..b` compares TIPS; a change on `a` shows up as the branch's
-Use three-dot `git diff a...b` for what a branch changed; two-dot compares the tips, so changes landed on `a` show up inverted.
+Use three-dot `git diff a...b` for what a branch changed; two-dot compares tips, so changes landed on `a` show up inverted.
 
 ### git pathspec excludes: use the long form
 - `:!path` is short-form magic, and git keeps parsing magic characters after the `!`.
 
 ### `sed 1d f1 f2 f3` strips only the FIRST file's header
-`sed` treats multiple file arguments as one concatenated stream, so a line-address script applies once across the whole set rather than per file.
+`sed` treats multiple file arguments as one stream, so a line-address script applies once across the set, not per file.
 
 ### `sed -n '/X/,$d' file` prints nothing at all
 `-n` suppresses auto-print, and `d` only deletes — so nothing is ever emitted and the output is empty.
@@ -1468,7 +1468,7 @@ Give an outer heredoc a delimiter its body cannot contain, or run the script fro
 - Get ground truth **before** forming any theory: `env -i HOME=$HOME TERM=$TERM bash -lc 'echo $PATH | tr ":" "\n" | nl'` (swap in `zsh` to check the other side).
 
 ### Parallel writers sharing one output file interleave mid-record
-- `xargs -P N ... >> shared_file` (or any fan-out where N processes append to the same fd/path) is only safe while each record fits in a single `write()`.
+- `xargs -P N ... >> shared_file` (or any fan-out appending to one path) is safe only while each record fits in one `write()`.
 
 ### `mktemp` template needs enough X's, and a failed `mktemp` leaves an empty var
 - BSD/macOS `mktemp -d -t <name>` requires the template to contain at least 3 `X`s (`XXXXXX` is the safe default).
@@ -1492,13 +1492,13 @@ Prefer a flavour-free form (`find -newermt`, `python3`), or call the binary by a
 - **`gh pr create` resolves branch from CWD, not `--repo`**.
 
 ### On a fork, `main` may track upstream by design — comparing it answers nothing
-`gh api repos/ORG/REPO/compare/upstream:main...ORG:main` returning `ahead: 0, behind: 0, status: identical` reads as *"this fork has no local work"*.
+`gh api repos/ORG/REPO/compare/upstream:main...ORG:main` returning `ahead: 0, behind: 0, status: identical` reads as *"no local work"*.
 
 ### A destructive setup and its undo must not share one timeout-able command
 Never chain a destructive setup and its undo (`git stash && slow && git stash pop`) in one timeout-able command.
 
 ### `git checkout <path>` restores from the index, not from HEAD
-After a `git add`, `git checkout <path>` reinstates the broken *staged* copy — so the "fix" reproduces the failure and reads as though the edit was wrong.
+After a `git add`, `git checkout <path>` reinstates the broken *staged* copy, so the "fix" reproduces the failure.
 
 ### Git plumbing calls whose default answers a different question
 Pass the flag that names the question you mean.
@@ -1513,7 +1513,7 @@ Wait on the PIDs you started (`wait "$pid"`), because a bare `wait` also blocks 
 Inside the branch, `$?` is the status of the `!` compound — which is **0 by construction**, because the negation succeeded.
 
 ### A `pgrep -f` waiter matches a waiter's command line, so it never exits
-Wait on a PID with `while ps -p "$PID" >/dev/null 2>&1; do sleep 30; done`, never on `pgrep -f "job"`, whose pattern matches the waiting loop itself.
+Wait on a PID with `while ps -p "$PID" >/dev/null 2>&1; do sleep 30; done`, never `pgrep -f "job"`, whose pattern matches the waiting loop itself.
 
 ### `timeout` is GNU coreutils — a portable deadline
 An assertion around something that might hang can only pass or hang, never fail (`code-check.md`, "Restore the bug and prove the guard fires").
@@ -1522,10 +1522,10 @@ An assertion around something that might hang can only pass or hang, never fail 
 Probe `s3api head-bucket` then `head-object`: only a 404 from a reachable bucket means absent, and a 403 is permissions.
 
 ### An S3 multipart ETag depends on the uploader's part size, so try every size that gives its part count
-Verify an upload by comparing each object's ETag with its file, trying for a multipart ETag every part size that gives its part count.
+Verify an upload by comparing each object's ETag with its file, trying every part size that gives its part count.
 
 ### A verification command can be shadowed by a shell function or alias
-- The shell loads the user's profile, so `diff`, `grep`, `ls` and `cat` may resolve to a wrapper, not the binary you assume.
+- The shell loads the user's profile, so `diff`, `grep`, `ls` and `cat` may be wrappers, not the binary you assume.
 
 ### `pwd` keeps typed case; key on `env pwd -P`
 Key on `env pwd -P`.
@@ -1540,7 +1540,7 @@ Two traps in the same file type, both of which read perfectly and fail at run ti
 `local a="$1" lab="$2" m="/tmp/marker_${lab}"` expands `${lab}` **before** `lab` is assigned.
 
 ### Inside an `EnterWorktree` session, the Bash tool refuses command text that names git
-The harness applies an isolation guard to a session that entered a worktree: *"a worktree-isolated session's git operations must target its own worktree."*
+The harness guards a session that entered a worktree: *"a worktree-isolated session's git operations must target its own worktree."*
 
 ### A `git filter-repo` seed carries the source repo's tags, and a path sed misses the language's path constructor
 Two traps from seeding one repo out of another's history (2026-09-02), both silent.
@@ -1564,7 +1564,7 @@ Pass `--platform` to `docker run` for an amd64-only image.
 Pass `-e QT_QPA_PLATFORM=offscreen` to any `docker run` that starts QGIS or another Qt program with no display.
 
 ### `s3cmd ls` given several paths lists only the FIRST, and says nothing
-Query one path per `s3cmd ls` call, or `--recursive` on the prefix and `grep`: given several paths it lists only the first, with exit 0.
+Query one path per `s3cmd ls` call, or `--recursive` on the prefix and `grep`: given several it lists only the first, exit 0.
 
 ### `grep -c` prints the count AND exits 1 when it is zero
 Write `n=$(grep -c …) || n=0`, never `|| echo 0` inside the substitution.
@@ -1582,7 +1582,7 @@ Parse logs with `LC_ALL=C sed`: invalid UTF-8 exits 1 on macOS and misparses sil
 Never interpolate data into the replacement half of `sed "s#…#$var#"`: sed reads `\(` as `(` and `&` as the whole match.
 
 ### A fetch can fail and still deliver the commit, so when you need an object, test the object
-When the goal is a specific commit, resolve its sha first (`git ls-remote`) and test `git cat-file -e "$sha^{commit}"`, not the fetch's exit status.
+To get a commit, resolve its sha first (`git ls-remote`) and test `git cat-file -e "$sha^{commit}"`, not the fetch's exit status.
 
 ### A default `GIT_SSH_COMMAND` outranks the machine's own ssh choice
 Supply a default ssh command only when `GIT_SSH_COMMAND`, `core.sshCommand` and `GIT_SSH` are all unset.
@@ -1603,7 +1603,7 @@ Write `cd "$D" || exit 1` (or `cd "$D" && …`), never `cd "$D"; …`.
 Pass multi-line text through a file (`--body-file`, `-F`), never a heredoc inside `$( )`; open each `case` pattern there with `(`.
 
 ### A skill's bash blocks run as separate calls, and its `$` + digits are replaced by its arguments
-Open every block after the first with guards: re-set its variables, confirm the tree, and refuse edits or commits the previous block did not check.
+Open every block after the first with guards: re-set its variables, confirm the tree, and refuse edits or commits the last block did not check.
 
 ### An apostrophe in a `${VAR:?message}` inside double quotes is an unterminated quote
 Keep apostrophes out of the message of a `"${VAR:?…}"` guard.
@@ -1612,10 +1612,10 @@ Keep apostrophes out of the message of a `"${VAR:?…}"` guard.
 Keep apostrophes out of comments inside an `awk '…'`, `sed '…'` or `python3 -c '…'` program in a script.
 
 ### A `git push` can land and still report failure, so confirm the ref rather than the exit code
-After a rejected push, read the remote ref before concluding anything: `git fetch -q origin && git merge-base --is-ancestor HEAD origin/<branch>`.
+After a rejected push, read the remote ref first: `git fetch -q origin && git merge-base --is-ancestor HEAD origin/<branch>`.
 
 ### Over Tailscale SSH to a Mac, `ssh` exits 0 whatever the remote command returned
-Never branch on the exit status of `ssh <mac-host> cmd` over Tailscale SSH: test what the command prints, or move the loop to the remote side and gate on its output.
+Never branch on the exit status of `ssh <mac-host> cmd` over Tailscale SSH: test what the command prints, or run the loop remotely and gate on its output.
 
 ### awk `==` compares version strings as numbers, so `1.1` matches `1.10`
 Compare a field to a version as strings, `($i "") == (v "")`.
@@ -1630,7 +1630,7 @@ Clean up temp files and worktrees in one EXIT handler that reads globals.
 Remove only your own registration: `git worktree remove --force "$wt"`, and on failure delete only its admin dir.
 
 ### `git push --porcelain` ends with `Done` on a rejection, so `tail -1` names no reason
-Take the reason from the `!` row's third tab field, falling back to the last line that is not `Done`: `awk -F'\t' '$1 == "!" { print $3; exit }'`.
+Take the reason from the `!` row's third tab field, else the last non-`Done` line: `awk -F'\t' '$1 == "!" { print $3; exit }'`.
 
 ### In a Perl replacement, `$1` followed by a digit is a different group
 Write `${1}` whenever the text after a backreference starts with a digit.
@@ -1658,6 +1658,9 @@ Rename an untracked file with `mv` and a tracked one with `git mv` without `-k`,
 
 ### `pipefail` fails `cmd | head -N | grep -q` on SIGPIPE
 Capture the output first (`out=$(cmd 2>&1)`) and test the variable, or run the probe without `pipefail`.
+
+### A list read page by page repeats an item when the list grows between pages
+Drop repeats (`awk '!seen[$1]++'`) before anything counts the list or refuses a repeat: GitHub's `?page=N` reads are offsets, so an item added between reads repeats the last of one page atop the next.
 
 # Code Check — Spatial
 terra, sf, bcdata, GDAL/OGR CLIs.
@@ -2024,13 +2027,13 @@ Try a persistent setting's per-process override before changing the setting.
 When importing config into a canonical location (a legacy `~/.bash_profile` into dotfiles, another project's `settings.json` into soul):
 
 ### Test the cold/create path of idempotent code, not just the warm no-op
-- Idempotent provisioning code has a **cold** path that creates and a **warm** path that finds the artifact present and skips.
+- Idempotent provisioning has a **cold** path that creates and a **warm** path that finds the artifact present and skips.
 
 ### Fetch an expiring credential just before its first use, not at job start
 Put the step that fetches short-lived credentials immediately before the first step that uses them.
 
 ### Do not write to an artifact a human is testing on
-- Handing someone a deployed thing to test — a synced project, a staging database, a preview build — and then continuing to push changes into it makes two writers for one artifact.
+- Handing someone a deployed thing to test (a synced project, a staging database, a preview build) and then pushing changes into it makes two writers for one artifact.
 
 ### Percent-encode a URL at construction, not at consumption
 - A URL built by string-concatenation from filenames inherits whatever those filenames contain.
@@ -2048,13 +2051,13 @@ Put the step that fetches short-lived credentials immediately before the first s
 A `CASE`, an `if/elif` chain, or any first-match dispatch that reports a *verdict* carries an unwritten invariant: every serious arm precedes every advisory one.
 
 ### A link to a repo-hosted artifact must be *tracked*, not merely present
-When the published site **is** the repository — GitHub Pages serving `docs/`, or a `raw.githubusercontent.com` URL — the question "does this file exist" is the wrong predicate.
+When the published site **is** the repository (Pages serving `docs/`, or a `raw.githubusercontent.com` URL), "does this file exist" is the wrong predicate.
 
 ### An assertion that matches an interpolated value cannot see the claim around it
 `expect_error(f(x), "some_column")` looks like it pins the guard.
 
 ### A pluralisation marker takes the quantity of whatever was substituted last
-`cli`'s `{?a/b}` reads the most recent quantity in the string, and **any** substitution resets it — including a length-1 one that is not what the marker is about.
+`cli`'s `{?a/b}` reads the most recent quantity in the string, and **any** substitution resets it, even a length-1 one the marker is not about.
 
 ## Security
 
@@ -2080,6 +2083,9 @@ Configuration patterns and false-positive handling for the `gitleaks` pre-commit
 
 ### A stored value is not wrong just because the raw number looks wrong
 Before reporting that a spreadsheet value is off by a factor, check the cell's **number format**.
+
+### A `"<>"` criterion counts a formula's `""` as filled
+Over a column of formulas, write "has a value" as `"?*"`, never `"<>"`: LibreOffice counts a formula returning `""` as non-empty under `"<>"`.
 
 ### Verify PDF links from the annotations, not the extracted text
 `pdftotext` returns anchor text, not the href.
