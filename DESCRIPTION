@@ -17,8 +17,9 @@ Description: Moves data between R and 'Mergin Maps', an app for
     client and its 'Python' library. The exit code of a 'mergin' command
     is never taken as the verdict: each command is judged by its effect on
     disk or on the server, or, for a status, by the headings of the report
-    it printed. Collaborators are read through a bundled 'Python' helper.
-    Under active development.
+    it printed. Version history, changesets, listings, single files and
+    collaborators are read through a bundled 'Python' helper instead of
+    the command-line client. Under active development.
 License: MIT + file LICENSE
 URL: https://github.com/NewGraphEnvironment/mm,
     https://www.newgraphenvironment.com/mm/

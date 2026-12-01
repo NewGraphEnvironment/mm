@@ -3,7 +3,8 @@
 * The package description and the README now say that no `mergin` CLI call
   is judged by its exit code, as has been true since 0.2.0: each is judged by
   its effect, or, for a status, by the report's headings. They also say that
-  collaborators are read through the bundled helper (#10).
+  version history, changesets, listings, single files and collaborators are
+  read through the bundled helper (#10).
 
 # mm 0.2.0
 
