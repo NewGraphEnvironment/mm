@@ -14,10 +14,10 @@ Description: Moves data between R and 'Mergin Maps', an app for
     version's changeset, including which client pushed it, list
     workspaces, projects and files, and read one file at a given version
     without downloading the project. Wraps the 'mergin' command-line
-    client and its 'Python' library, and never takes the client's exit
-    code as the verdict: each call is judged by its effect on disk or on
-    the server, or, for a status, by the headings of the report the client
-    printed. Collaborators are read through a bundled 'Python' helper.
+    client and its 'Python' library. The exit code of a 'mergin' command
+    is never taken as the verdict: each command is judged by its effect on
+    disk or on the server, or, for a status, by the headings of the report
+    it printed. Collaborators are read through a bundled 'Python' helper.
     Under active development.
 License: MIT + file LICENSE
 URL: https://github.com/NewGraphEnvironment/mm,
