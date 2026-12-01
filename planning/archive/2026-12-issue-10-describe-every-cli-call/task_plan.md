@@ -25,14 +25,14 @@ Plan approved by the owner, 2026-12-01.
 ## Phase 2: Review and ship
 
 - [x] `/code-check` on the diff (three-round floor)
-- [ ] `/planning-archive`, then `/gh-pr-push` with `Bump: patch`
+- [x] `/planning-archive`, then `/gh-pr-push` with `Bump: patch`
 
 ## Validation
 
 - [x] Tests pass (no code change, so `devtools::test()` must give the same result as on main)
 - [x] `/code-check` clean
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 How each change is proved:
 - `Rscript -e 'desc::desc_get("Description")'` (or `read.dcf`) parses, and the text reads as intended.
