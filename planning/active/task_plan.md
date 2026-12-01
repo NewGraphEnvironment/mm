@@ -24,13 +24,13 @@ Plan approved by the owner, 2026-12-01.
 
 ## Phase 2: Review and ship
 
-- [ ] `/code-check` on the diff (three-round floor)
+- [x] `/code-check` on the diff (three-round floor)
 - [ ] `/planning-archive`, then `/gh-pr-push` with `Bump: patch`
 
 ## Validation
 
-- [ ] Tests pass (no code change, so `devtools::test()` must give the same result as on main)
-- [ ] `/code-check` clean
+- [x] Tests pass (no code change, so `devtools::test()` must give the same result as on main)
+- [x] `/code-check` clean
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
