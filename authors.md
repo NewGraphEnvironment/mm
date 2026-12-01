@@ -11,16 +11,16 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/NewGraphEnvironment/mm/blob/main/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/NewGraphEnvironment/mm/blob/v0.2.1/DESCRIPTION)
 
 Irvine A (2026). *mm: Sync, Version History and File Reads for 'Mergin
-Maps' Projects*. R package version 0.2.0,
+Maps' Projects*. R package version 0.2.1,
 <https://github.com/NewGraphEnvironment/mm>.
 
     @Manual{,
       title = {mm: Sync, Version History and File Reads for 'Mergin Maps' Projects},
       author = {Allan Irvine},
       year = {2026},
-      note = {R package version 0.2.0},
+      note = {R package version 0.2.1},
       url = {https://github.com/NewGraphEnvironment/mm},
     }
