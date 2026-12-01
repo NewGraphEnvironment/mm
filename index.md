@@ -8,8 +8,12 @@ sync a project, see which version changed what and whether it came from
 the mobile app, the QGIS plugin or another script, and read one file as
 it stood at a given version without downloading the whole project. The
 `mergin` command-line client exits 0 when several operations fail, so mm
-judges a create, download, push or sync by what it left on disk or on
-the server: a sync that did not land is an error, not a green line.
+never takes its exit code as the verdict: a sync that did not land is an
+error, not a green line. Each `mergin` command is judged by what it left
+on disk or on the server, or, for a status, by the headings of the
+report it printed. Version history, changesets, listings, single files
+and collaborators are read through a bundled Python helper instead of
+the command-line client.
 
 ## Installation
 

@@ -32,9 +32,13 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/NewGraphEnvironment/mm/blob/v0.2.0/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/NewGraphEnvironment/mm/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="mm-development-version">mm (development version)<a class="anchor" aria-label="anchor" href="#mm-development-version"></a></h2>
+<ul><li>The package description and the README now say that no <code>mergin</code> CLI call is judged by its exit code, as has been true since 0.2.0: each is judged by its effect, or, for a status, by the report’s headings. They also say that version history, changesets, listings, single files and collaborators are read through the bundled helper (<a href="https://github.com/NewGraphEnvironment/mm/issues/10" class="external-link">#10</a>).</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.0" id="mm-020">mm 0.2.0<a class="anchor" aria-label="anchor" href="#mm-020"></a></h2>
 <ul><li>Every <code>mergin</code> CLI call is now judged by its effect, not the exit code, which is 0 on most failures (<a href="https://github.com/NewGraphEnvironment/mm/issues/4" class="external-link">#4</a>). <code><a href="../reference/mm_pull.html">mm_pull()</a></code> checks the local version against the server’s, read before the call, and refuses the client’s unfinished pull state; <code><a href="../reference/mm_status.html">mm_status()</a></code> needs the report’s headings; <code><a href="../reference/mm_remove.html">mm_remove()</a></code> needs the project gone from <code><a href="../reference/mm_list.html">mm_list()</a></code>; <code><a href="../reference/mm_share.html">mm_share()</a></code> reads the grant back. Each raises where it used to report success.</li>

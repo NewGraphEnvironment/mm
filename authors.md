@@ -11,7 +11,7 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/NewGraphEnvironment/mm/blob/v0.2.0/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/NewGraphEnvironment/mm/blob/main/DESCRIPTION)
 
 Irvine A (2026). *mm: Sync, Version History and File Reads for 'Mergin
 Maps' Projects*. R package version 0.2.0,
