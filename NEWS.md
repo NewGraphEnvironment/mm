@@ -1,4 +1,4 @@
-# mm (development version)
+# mm 0.2.1
 
 * The package description and the README now say that no `mergin` CLI call
   is judged by its exit code, as has been true since 0.2.0: each is judged by
