@@ -467,7 +467,7 @@ ask it the same way, commit, and continue on the phases that do not depend on it
 (`planning.md`, "When Something Keeps Failing": escalating is not stopping).
 
 In plan mode, ask the "this changes what I build" forks together before `ExitPlanMode`.
-**Ask only a real fork** (stored data, a post outside our repos, a machine change, a merge, scope
+**Ask only a real fork** (stored data, a post outside our repos, a machine change bar the first-party install `newgraph.md` allows, a merge, scope
 and priority); do anything else and report it. A question opens with what is happening (what
 started, where, what it does first) and a link to catch up from, then the options.
 
@@ -796,15 +796,14 @@ gh run list --limit 20 --json databaseId,headBranch,event,workflowName,conclusio
 ```
 
 A row with no suffix is a live failure on the default branch; `· fixed by run <id>` and
-`· branch merged` are history, listed so the reader can see why nothing is raised. Only a
+`· branch merged` are history. Only a
 `success` fixes a failure: a newer run that is still running, was skipped, or died at startup
 leaves the failure live, and the row says `· newest run <id> <conclusion>`. A `startup_failure`
 (a workflow file pushed broken), a `timed_out` and an `action_required` are failures in their own
-right and print as rows. Keep a
-`cancelled` row only if its annotations report a timeout, or, where they cannot be read, no other
+right and print as rows. Keep a `cancelled` row only if its annotations report a timeout, or, where they cannot be read, no other
 run of its workflow arrived in its last 5 minutes ("A timed-out run reads `cancelled`"); say timed out (or by hand), not failed.
 
-*6 lines of evidence for this rule are in `conventions/ci-monitoring.md`.*
+*5 lines of evidence for this rule are in `conventions/ci-monitoring.md`.*
 
 If any live failures since the last visit, surface to the user before starting other work:
 
@@ -830,7 +829,7 @@ GitHub can create a workflow run minutes after the push that triggered it, and
 out of order with a later push, so a parent commit's run can deploy over its child's with
 both runs green and the published site one commit stale.
 
-Things that do **not** fix this, so don't reach for them:
+These do **not** fix it:
 
 - `cancel-in-progress: true` — cancels an *overlapping* run. In the measured case the
   runs never overlapped (`created == started` on both, second created after first
@@ -851,10 +850,9 @@ rather than assuming.
 ## Don't push to the default branch between a merge and its CI settling
 
 The r-lib templates set `concurrency` with `cancel-in-progress: true`, so a second push
-to `main` cancels the first push's still-running workflows. That is correct behaviour and
-it is not the problem; the problem is that a **cancelled** run and a **failed** run look
+to `main` cancels the first push's still-running workflows. That is correct; the problem is that a **cancelled** run and a **failed** run look
 the same in the status column, so a routine follow-up push turns a green merge into
-something the next person has to go read a log about — and the log does not exist.
+one the next person must read a log about, and the log does not exist.
 
 The routine follow-up is the one that bites, because it is the one nobody counts as a
 push: a typo fix, a `.gitignore` line, an untagged `CLAUDE.md` drift sync. `/compact-prep`
@@ -892,8 +890,7 @@ download of package 'pak' failed
 Error in loadNamespace(x) : there is no package called 'pak'
 ```
 
-That is `setup-r-dependencies` failing before the package was ever built. On a release
-commit the natural but wrong reading is "the release is broken".
+That is `setup-r-dependencies` failing before the package was ever built.
 
 **Read which step failed before drawing a conclusion**, especially on a release commit
 where the instinct is to distrust the tag:
@@ -903,15 +900,16 @@ gh run view <id> --log-failed | grep -iE 'error|fatal' | head
 ```
 
 If it died in dependency setup, rerun once. If it dies the same way again it is the
-upstream CDN, and the honest move is to say so and stop — not to keep spending runs on
-something no change in the repo can fix.
+upstream CDN: say so and stop, rather than spend runs on something no change in the repo can fix.
 
 A job that failed with **no steps** never started, and `--log-failed` answers `log not found`.
 Read why from its check run's annotations, `gh api repos/<owner>/<repo>/check-runs/<job id>/annotations
 --jq '.[].message'`: a refusal for failed payments or a spending limit is the account owner's to fix, and a
 re-run before they fix it is refused the same way.
 
-*6 lines of evidence for this rule are in `conventions/ci-monitoring.md`.*
+A PR with **no checks at all** may be conflicted: read `gh api repos/<o>/<r>/pulls/<N> --jq .mergeable_state` first, re-reading while it says `unknown` (GitHub computes it lazily). GitHub creates no `pull_request` run while it reads `dirty`, so merge the base in, resolving the conflicts, instead of waiting or re-dispatching.
+
+*7 lines of evidence for this rule are in `conventions/ci-monitoring.md`.*
 
 ## A timed-out run reads `cancelled`
 Read a `cancelled` run's annotations before calling it superseded: its job ids from `gh run view <id> --json jobs --jq '.jobs[].databaseId'`, then `gh api repos/<o>/<r>/check-runs/<job id>/annotations`. A timeout says "The job has exceeded the maximum execution time", and its `--log-failed` is empty. A fine-grained token has no Checks permission, so it cannot read annotations: read the runs instead (`gh api 'repos/<o>/<r>/actions/workflows/<id>/runs?created=%3C%3D<updated_at>&per_page=100'`). The cancel was superseded when another run of its workflow, not from a pull request, was created or started in its last 5 minutes (a group that does not cancel in progress leaves an earlier one waiting); otherwise it was a timeout or a hand cancel.
@@ -930,8 +928,7 @@ A run `in_progress` long past its usual duration, with a newer run of it `pendin
 
 `concurrency` at the **job** level is evaluated **per matrix job**, so a group string that
 does not vary with the matrix puts every runner in one group — and with
-`cancel-in-progress: true` they cancel each other. At most one platform runs per push,
-which is the entire justification for having a matrix.
+`cancel-in-progress: true` they cancel each other. At most one platform runs per push.
 
 ```yaml
 # WRONG: identical for all three entries
@@ -950,10 +947,9 @@ two platforms that never ran look like two superseded by a newer push, and nothi
 coverage was lost. `/gh-pr-merge` step 10 reads it as `✗` when no other run of its workflow
 arrived in its last 5 minutes, but the status column does not.
 
-The entries above concern cancellation **between pushes**, which is the behaviour you
-want. This is cancellation **within one push**, which is never what you want.
+The entries above concern cancellation **between pushes**, which you want; this is cancellation **within one push**, which you never do.
 
-*11 lines of evidence for this rule are in `conventions/ci-monitoring.md`.*
+*10 lines of evidence for this rule are in `conventions/ci-monitoring.md`.*
 
 
 ## A push `paths:` filter skips an empty commit, and dispatch and schedule run only from the default branch
@@ -1064,7 +1060,7 @@ Read a raw-accept `gh::gh()` result with `rawToChar(unclass(x))`, and stop on no
 - `requireNamespace("pkg")` succeeds whenever **any** version is installed.
 
 ### `lintr` also resolves against the installed package, not the source tree
-For a `no visible binding` lint on a constant added on this branch, check `exists(name, asNamespace(pkg))`, then lint against a scratch install, not over the shared library.
+For a `no visible binding` lint on a constant added on this branch, check `exists(name, asNamespace(pkg))`.
 
 ### Regenerated binaries churn git even when nothing changed
 - Formats that embed a creation timestamp or other run-varying metadata produce a different file on every rebuild.
@@ -1111,6 +1107,9 @@ Give an `htmlDependency` a `src` holding only its files: Shiny ignores `all_file
 ### `$` on a list partial-matches, so a longer sibling key answers for a missing one
 - `x$foo` on a list returns `x$foo_bar` when `foo` is absent and `foo_bar` is the only key with that prefix.
 
+### `modifyList()` can ignore an unnamed or empty list
+Set whole named fields, `x[names(val)] <- val`, with every element of `val` named.
+
 ### A database driver's value is not a base R type — and it fails twice
 A column fetched through DBI does not arrive as the base type its SQL type suggests.
 
@@ -1121,7 +1120,7 @@ Write native types from R and cast once in SQL.
 - arrow's dplyr backend errors on grouped `slice_max`/`slice_min` (`arrow_not_supported("Slicing grouped data")`).
 
 ### as.POSIXct on a Date pins UTC midnight; on a character it uses the machine zone
-Construct instants explicitly: a `Date` becomes UTC midnight whatever `tz =` says, and a character with no zone is read in the machine's zone, so pass `tz =` at parse time.
+Construct instants explicitly, passing `tz =` at parse time.
 
 ### as.POSIXct on character infers ONE format for the whole vector
 - `as.POSIXct(x)` on a character vector picks one format, the first that parses **every** element, and `strptime` **ignores trailing characters**.
@@ -1154,7 +1153,7 @@ Leading empties survive and trailing ones do not, which is what makes it hard to
 Compare the file itself (`tools::md5sum()`) to show it was not modified, never two reader results.
 
 ### Under `R CMD check`, tests run from a temp dir against the INSTALLED package
-Two shapes, both green under `devtools::test()` and broken under `R CMD check`, the direction that costs the most time.
+Three shapes, all green under `devtools::test()` and broken under `R CMD check`, the direction that costs the most time.
 
 ### `dbConnect(SQLite(), path)` CREATES the file, so a read has a write side effect
 SQLite creates a database on connect.
@@ -1247,13 +1246,13 @@ Install a pure-R package with `R CMD INSTALL <checkout>` when `pak::pak()` repor
 The string round trip is the bug.
 
 ### `expect_false(identical(x, y))` cannot fail when the two are different types
-`identical()` is type-strict, so it is already `FALSE` for any pair that differs in storage mode, and an assertion the defect would make *true* cannot fire.
+`identical()` is type-strict, so it is already `FALSE` for any pair that differs in storage mode.
 
 ### `unlist()` prefixes a `split()` group's name, so reassembling by name silently yields all-NA
 Putting per-group results back in input order by naming them looks right and returns nothing:
 
 ### `tolerance` in testthat is RELATIVE, so it pins a published figure far more loosely than it looks
-`expect_equal(x, 12.529, tolerance = 2e-2)` accepts anything within **two percent**, so a figure published to three decimals survives drifting to `12.629`.
+`expect_equal(x, 12.529, tolerance = 2e-2)` accepts anything within **two percent**.
 
 ### `cli` reads `{.name}` as a STYLE, not a variable, and a fold can swallow an interpolation
 Three ways a `cli` message misleads: two lose a value, one runs code.
@@ -1272,6 +1271,9 @@ Once `frames = sum(frames)` has run, `frames` inside the next argument is that o
 
 ### `\<` and `\>` are word boundaries in R's default regex, not escaped `<` and `>`
 Leave `<` and `>` unescaped when you build a pattern from data.
+
+### Long non-ASCII text makes base R extraction crawl
+Use stringr or stringi, not `gregexpr(perl = TRUE)`, `regmatches()` or `substring()`.
 
 ### `tempfile()` lives in the session tempdir, so a path printed in an error names a file R is about to delete
 R removes its session `tempdir()` on exit, including after `stop()`.
@@ -1301,7 +1303,7 @@ Run a copy of the script for anything long-running, or leave the file alone unti
 Sum a range directly (per-range `sum()` or grouped sums), not as `cumsum[hi] - cumsum[lo]`, when ranges are small against the running total.
 
 ### A `pkg::` call in a test passes `devtools::test()` and fails `R CMD check` if `pkg` is undeclared
-List every package a test reaches with `::` in `DESCRIPTION`, and run `tools:::.check_packages_used_in_tests` on the source tree before pushing.
+List every package a test reaches with `::` in `DESCRIPTION`.
 
 ### Inside a dplyr verb, a column named like a local variable wins
 Inject a local value into a data-masked verb with `!!x` or `.env$x`, never a bare `x`.
@@ -1337,7 +1339,7 @@ Guard an empty input before naming or indexing a `clusterApply()` or `clusterApp
 Strip the name before you label it: `c(axis = unname(v[1]))` or `c(axis = v[[1]])`.
 
 ### `trace(exit =)` also fires when the function raises, and `returnValue()` then has no value
-Give `returnValue()` a default and check its length: `trace(f, exit = quote(rec(returnValue(NULL))))`, then treat anything not length 1 as "no value".
+Give `returnValue()` a default and check its length.
 
 ### `Rscript -e` supplies `--args` itself, so adding your own shifts every argument by one
 Write `Rscript -e 'expr' a b`, not `Rscript -e 'expr' --args a b`.
@@ -1370,7 +1372,7 @@ Keep only the observed series (`DATASET == "<obs_ts_dataset>"`, four-digit `PERI
 Assert a `function(...)` mock's argument names against the real callee's `formals()`.
 
 ### `expect_message(regexp = "...$")` never matches, because `message()` appends `"\n"`
-The condition message carries the trailing newline, so an end anchor fails and the test reports "did not throw a message" though it printed.
+Do not end-anchor the regexp: the condition message carries the trailing newline.
 
 ### `load_all()` refuses an installed dependency below the `Imports:` floor, so measure old-against-new from a frozen worktree
 Run the old-dependency side of a before/after comparison from a `git worktree` of the pre-bump commit.
@@ -1409,7 +1411,7 @@ Resolve NA before an `ifelse()` whose result must keep a type (`!is.na(x) & x`),
 Paste a per-element suffix on instead (`paste0(sub("]$", "", x), suffix)`): a `replacement` longer than one uses its first element, with only a warning.
 
 ### `officer::body_replace_all_text()` misses a phrase that spans Word runs
-Replace whole paragraphs, not phrases inside them: officer matches within one text run, and Word splits a paragraph into runs wherever formatting changes.
+Replace whole paragraphs, not phrases inside them.
 
 ### Fill an xlsx template through its sheet XML, not openxlsx's `saveWorkbook()`
 Write the input cells into the sheet XML with xml2 and re-zip, so only the parts you edit change.
@@ -1449,8 +1451,8 @@ Use three-dot `git diff a...b` for what a branch changed; two-dot compares tips,
 ### Reading a file line-by-line drops the last line without a trailing newline
 - `while IFS= read -r line; do ...; done < file` skips a final line that has no newline after it.
 
-### Empty arrays under `set -u` on bash 3.2
-- macOS still ships bash **3.2**, where `"${ARR[@]}"` on an empty array is an unbound-variable error under `set -u`.
+### Two bash 3.2 traps under `set -u`
+Two traps: an empty array, and `BASH_SOURCE` after an imported function.
 
 ### Quoting
 - Variables in double-quoted strings containing single quotes break if value has `'`
@@ -1465,7 +1467,7 @@ Give an outer heredoc a delimiter its body cannot contain, or run the script fro
 - Hardcoded absolute paths (`/Users/<name>/...`) break for other users
 
 ### Diagnose env/PATH problems in the shell that actually runs, not the ambient one
-- Get ground truth **before** forming any theory: `env -i HOME=$HOME TERM=$TERM bash -lc 'echo $PATH | tr ":" "\n" | nl'` (swap in `zsh` to check the other side).
+- Get ground truth **before** forming any theory: `env -i HOME=$HOME TERM=$TERM bash -lc 'echo $PATH | tr ":" "\n" | nl'`.
 
 ### Parallel writers sharing one output file interleave mid-record
 - `xargs -P N ... >> shared_file` (or any fan-out appending to one path) is safe only while each record fits in one `write()`.
@@ -1513,7 +1515,7 @@ Wait on the PIDs you started (`wait "$pid"`), because a bare `wait` also blocks 
 Inside the branch, `$?` is the status of the `!` compound — which is **0 by construction**, because the negation succeeded.
 
 ### A `pgrep -f` waiter matches a waiter's command line, so it never exits
-Wait on a PID with `while ps -p "$PID" >/dev/null 2>&1; do sleep 30; done`, never `pgrep -f "job"`, whose pattern matches the waiting loop itself.
+Wait on a PID with `while ps -p "$PID" >/dev/null 2>&1; do sleep 30; done`, never `pgrep -f "job"`.
 
 ### `timeout` is GNU coreutils — a portable deadline
 An assertion around something that might hang can only pass or hang, never fail (`code-check.md`, "Restore the bug and prove the guard fires").
@@ -1555,7 +1557,7 @@ Two traps from seeding one repo out of another's history (2026-09-02), both sile
 A tool upgrade across the fleet can remove a capability without reporting failure.
 
 ### An Excel save driven by AppleScript can report success while the file keeps the old version
-Read the saved file back from disk (readxl or openpyxl) before every commit, never the save's return, and keep to one editor.
+Read the saved file back from disk (readxl or openpyxl) before every commit, never the save's return.
 
 ### An amd64-only image needs `--platform`, and it works on your machine because it is cached
 Pass `--platform` to `docker run` for an amd64-only image.
@@ -1600,10 +1602,10 @@ Count instead: `while :; do left=0; for i in $ids; do done_yet "$i" || left=$((l
 Write `cd "$D" || exit 1` (or `cd "$D" && …`), never `cd "$D"; …`.
 
 ### macOS `/bin/bash` 3.2 quote-matches a heredoc inside `$( )`, so an apostrophe in the body is a syntax error
-Pass multi-line text through a file (`--body-file`, `-F`), never a heredoc inside `$( )`; open each `case` pattern there with `(`.
+Pass multi-line text through a file (`--body-file`, `-F`), never a heredoc inside `$( )`.
 
 ### A skill's bash blocks run as separate calls, and its `$` + digits are replaced by its arguments
-Open every block after the first with guards: re-set its variables, confirm the tree, and refuse edits or commits the last block did not check.
+Open every block after the first with guards.
 
 ### An apostrophe in a `${VAR:?message}` inside double quotes is an unterminated quote
 Keep apostrophes out of the message of a `"${VAR:?…}"` guard.
@@ -1615,7 +1617,7 @@ Keep apostrophes out of comments inside an `awk '…'`, `sed '…'` or `python3 
 After a rejected push, read the remote ref first: `git fetch -q origin && git merge-base --is-ancestor HEAD origin/<branch>`.
 
 ### Over Tailscale SSH to a Mac, `ssh` exits 0 whatever the remote command returned
-Never branch on the exit status of `ssh <mac-host> cmd` over Tailscale SSH: test what the command prints, or run the loop remotely and gate on its output.
+Test what `ssh <mac-host> cmd` prints over Tailscale SSH, never its exit status.
 
 ### awk `==` compares version strings as numbers, so `1.1` matches `1.10`
 Compare a field to a version as strings, `($i "") == (v "")`.
@@ -1630,7 +1632,7 @@ Clean up temp files and worktrees in one EXIT handler that reads globals.
 Remove only your own registration: `git worktree remove --force "$wt"`, and on failure delete only its admin dir.
 
 ### `git push --porcelain` ends with `Done` on a rejection, so `tail -1` names no reason
-Take the reason from the `!` row's third tab field, else the last non-`Done` line: `awk -F'\t' '$1 == "!" { print $3; exit }'`.
+Take the reason from the `!` row's third tab field, else the last non-`Done` line.
 
 ### In a Perl replacement, `$1` followed by a digit is a different group
 Write `${1}` whenever the text after a backreference starts with a digit.
@@ -1660,7 +1662,10 @@ Rename an untracked file with `mv` and a tracked one with `git mv` without `-k`,
 Capture the output first (`out=$(cmd 2>&1)`) and test the variable, or run the probe without `pipefail`.
 
 ### A list read page by page repeats an item when the list grows between pages
-Drop repeats (`awk '!seen[$1]++'`) before anything counts the list or refuses a repeat: GitHub's `?page=N` reads are offsets, so an item added between reads repeats the last of one page atop the next.
+Drop repeats (`awk '!seen[$1]++'`) before anything counts the list or refuses a repeat.
+
+### An `ssh` inside a remote command whose script arrives on stdin reads that script
+Pass `-n` to every `ssh` that runs before `bash -s` in a remote command, or the inner `ssh` takes the piped script.
 
 # Code Check — Spatial
 terra, sf, bcdata, GDAL/OGR CLIs.
@@ -1730,6 +1735,9 @@ A `.qgs` carries each layer's style **inside** its `<maplayer>` node — the sid
 ### A QGIS value map's empty choice is a fixed GUID value; its `<NULL>` label is editable
 When reading a value map's choices from a `.qml` or `.qgs`, drop QGIS's empty choice by its value, `{2839923C-8B7D-419E-B84B-CA2FE9B80EC7}`, not its editable `<NULL>` label.
 
+### An XML comment written into a `.qgs` must not contain `--`, which xml2 writes and every reader refuses
+Check comment text for `--` before `xml2::xml_comment()`: XML forbids it inside a comment, xml2 writes it without complaint, and QGIS then refuses the whole project with `Expected '>', but got '[a-zA-Z]'`, a message that names no comment.
+
 ### A GeoPackage is a SQLite database, and that leaks in three ways
 Writing to one directly (a `layer_styles` row, an attribute fix) is a plain `INSERT` and needs no GDAL.
 
@@ -1782,7 +1790,7 @@ A `levels`/`col` pair is not a value-to-colour mapping.
 Set `varnames` and `longnames` before `wrap()` or writing a raster produced with `filename = tempfile()`, or its random basename makes a committed artifact churn.
 
 ### `terra::plot()` leaves the device in a state where a keyword-placed `legend()` draws nothing
-`graphics::legend("topleft", …)` after a `terra::plot()` or `terra::plotRGB()` **silently draws nothing** — no error, no warning, and the rest of the figure renders normally.
+`graphics::legend("topleft", …)` after a `terra::plot()` or `terra::plotRGB()` **silently draws nothing**.
 
 ### A name is not a key: `GNIS_NAME` matches features all over BC
 `filter(GNIS_NAME == "Buck Creek")` returns every Buck Creek in the province.
@@ -1803,7 +1811,7 @@ GDAL's curl handles do not survive a fork.
 `terra::align(e, r)` snaps each edge of `e` to the **nearest** cell boundary of `r`, which moves an edge *inward* as readily as outward.
 
 ### GDAL reserves 3,276 MB per process before reading a cell, and PSOCK workers outlive their master
-Two independent reasons a parallel raster job uses far more memory than its data, both measured 2026-09-20 on a 64 GB machine (fly#58) while a sweep was killed four times.
+Two independent reasons a parallel raster job uses far more memory than its data, both measured on a 64 GB machine (fly#58).
 
 ### `terra::distance(x, target = NA)` measures FROM the NA cells, so every data cell reads 0
 Reaching for it to answer "how far is each data cell from the nearest nodata" gives the opposite.
@@ -1963,6 +1971,9 @@ Set a loaded table's column order yourself when anything hashes its rows: the fi
 
 ### Headless Chrome's `--screenshot` captures a MapLibre map before it draws
 Capture a mapgl or MapLibre page after a real wait (`chromote`, `Sys.sleep(15)`), never with Chrome's `--screenshot --virtual-time-budget`.
+
+### tippecanoe stamps its command line into the file and tiles past an input it cannot open
+Run tippecanoe in its own directory with relative names, set `-n` and `-N`, and check each input exists before the call.
 
 # Code Check Conventions
 Structured checklist for reviewing diffs before commit.
@@ -3434,6 +3445,9 @@ Describe each weakness in one sentence about what the product does, with no advi
 
 ### State each claim by the code's definition
 Describe a set the code defines by that definition, never by its best-known member or a proxy, or the sentence and its guard cover the proxy, not the set.
+
+### State the version a claim holds from, and link code at its tag
+State the version a claim about software holds from ("since link 0.81.0") and the build a result came from, and link code at a release tag, not `main`.
 
 ### Check that each guard covers the set its sentence names
 Guard each claim over the whole set its sentence names, at the precision written, and re-read the guard whenever the sentence moves or is reworded.
