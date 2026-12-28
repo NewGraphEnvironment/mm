@@ -15,3 +15,5 @@
 ^README\.Rmd$
 ^inst/python/\.venv$
 ^\.lintr$
+^\.pre-commit-config\.yaml$
+^\.gitleaks\.toml$
